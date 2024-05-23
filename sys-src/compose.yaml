@@ -1,0 +1,22 @@
+services:
+  frontend:
+    build: ./Frontend
+    command: /bin/ash -c "npm run dev"
+    volumes:
+      - "SvelteOutput:/app/svelteOutput"
+      - "./Frontend/src:/app/src"
+
+  backend:
+    build: ./Backend
+    command: /bin/ash -c "python3 manage.py makemigrations && python3 manage.py migrate && python3 -u manage.py runserver 0.0.0.0:8000"
+    ports:
+      - 8000:8000
+    volumes:
+      - "./Backend:/app"
+      - "SvelteOutput:/app/Pikchure/static/Pikchure"
+    depends_on:
+      - frontend
+
+volumes:
+  SvelteOutput:
+    external: true
