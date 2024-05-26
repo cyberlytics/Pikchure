@@ -20,6 +20,9 @@ build-job:
       - pwdBackup=${PWD}
       - echo ${pwdBackup}
       - sudo chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
+      - cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
+      - ls -la
+      - cd ${pwdBackup}
       - cd ./Frontend
       # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
       - mv .dockerignore .dockerignore.bak
