@@ -38,7 +38,8 @@ SECRET_KEY = 'django-insecure-_i@03*vcscogx$m&iuvwy+&4-l7!_4%9j@kx@t6x-w3574)u-t
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["3.71.181.88"]
+# IP address of EC2 instance
+ALLOWED_HOSTS = ["127.0.0.1", "3.71.181.88"]
 
 
 # Application definition
