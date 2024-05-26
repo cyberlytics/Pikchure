@@ -25,6 +25,7 @@ build-job:
       - mv .dockerignore .dockerignore.bak
       - docker build -t frontend .
       - docker run --rm -i -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+      - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
       - mv .dockerignore.bak .dockerignore
       - cd ${pwdBackup}/Backend
       # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
