@@ -8,8 +8,8 @@ stages:
 setup-job:
     stage: setup
     script:
-        - docker rm django_webserver
-        - docker rmi backend
+        - docker rm django_webserver || true
+        - docker rmi backend || true
 
 build-job:       
   stage: build
