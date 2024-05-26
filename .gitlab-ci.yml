@@ -1,0 +1,41 @@
+stages:
+    - setup          
+    - build
+    - test
+    - deploy
+    - cleanup
+
+setup-job:
+    stage: setup
+    script:
+        - docker rm django_webserver
+        - docker rmi backend
+
+build-job:       
+  stage: build
+  script:
+      - pwdBackup=${PWD}
+      - echo ${pwdBackup}
+      - cd ./Frontend
+      - mv .dockerignore .dockeringore.bak
+      - docker build -t frontend .
+      - docker run --rm -it -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+      - mv .dockerignore.bak .dockerignore
+      - cd ${pwdBackup}/Backend
+      - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
+      - docker build -t backend .
+
+test-job:   
+    stage: test    
+    script:
+        - echo "IMPLEMENT TESTS"
+
+deploy-job:      
+    stage: deploy 
+    script:
+        - docker run --rm -d --name django_webserver -p 8000:8000 backend
+
+cleanup-job:
+    stage: cleanup
+    script:
+        - docker rmi frontend
