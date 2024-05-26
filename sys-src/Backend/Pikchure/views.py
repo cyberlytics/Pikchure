@@ -1,14 +1,16 @@
 from django.shortcuts import render
 from django.views.generic import TemplateView
 from django.contrib.auth.models import Group, User
+from urllib3 import HTTPResponse
 from rest_framework import permissions, viewsets, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
-from Pikchure.serializer import GroupSerializer, UserSerializer
+from Pikchure.serializer import GroupSerializer, ImageModelSerializer, UserSerializer
 from django.views.decorators.csrf import csrf_exempt
 import logging
+from PIL import Image
 
 logger = logging.getLogger('Backend')
 logger.setLevel(logging.DEBUG)
@@ -31,6 +33,27 @@ class SvelteView(APIView):
     
     def post(self, request, format=None):
         return Response(request.data, status=status.HTTP_200_OK)
+    
+class RunModel(APIView):
+    def post(self, request, *args, **kwargs):
+        serializer = ImageModelSerializer(data=request.data)
+        if serializer.is_valid():
+            response = request.post("http://localhost:8001/modelapi", data=serializer.data)            
+
+            return response
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class RunModelMock(APIView):
+    def post(self, request, *args, **kwargs):
+        serializer = ImageModelSerializer(data=request.data)
+        if serializer.is_valid():
+            test_image = Image.open(r"../static/images/Image_test.png")
+            response = HTTPResponse(test_image, status=status.HTTP_200_OK)      
+
+            return response
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 # @api_view(["GET", "POST"])
 # @csrf_exempt
