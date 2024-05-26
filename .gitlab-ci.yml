@@ -19,7 +19,7 @@ build-job:
       - cd sys-src
       - pwdBackup=${PWD}
       - echo ${pwdBackup}
-      - sudo chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
+      - chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
       - cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
       - ls -la
       - cd ${pwdBackup}
