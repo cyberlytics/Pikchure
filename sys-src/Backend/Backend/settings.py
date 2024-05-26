@@ -41,6 +41,7 @@ DEBUG = True
 # IP address of EC2 instance
 ALLOWED_HOSTS = ["127.0.0.1", "3.71.181.88"]
 
+CORS_ALLOWED_ORIGINS = ["http://3.71.181.88:8000"]
 
 # Application definition
 
@@ -53,11 +54,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     "Pikchure",
     "rest_framework",
+    "corsheaders",
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
