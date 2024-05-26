@@ -20,7 +20,7 @@ build-job:
       - cd ./Frontend
       - mv .dockerignore .dockeringore.bak
       - docker build -t frontend .
-      - docker run --rm -it -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+      - docker run --rm -i -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
       - mv .dockerignore.bak .dockerignore
       - cd ${pwdBackup}/Backend
       - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
