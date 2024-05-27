@@ -41,8 +41,7 @@ DEBUG = True
 # IP address of EC2 instance
 ALLOWED_HOSTS = ["127.0.0.1", "3.71.181.88"]
 
-# CORS_ALLOWED_ORIGINS = ["http://3.71.181.88:8000"]
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = ["http://3.71.181.88"]
 
 # Application definition
 
