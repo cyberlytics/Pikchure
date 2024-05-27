@@ -14,7 +14,7 @@
 	async function doPost () {
 		console.log("Post worked");
 		const res = await fetch('http://127.0.0.1:8000', {
-			headers: new Headers({"content-type": "application/json", "X-CSRFToken": csrfToken}),
+			headers: new Headers({"content-type": "application/json", "X-CSRFToken": csrfToken, "Access-Control-Allow-Origin": "http://3.71.181.88"}),
 			method: 'POST',
 			body: JSON.stringify({
 				foo,

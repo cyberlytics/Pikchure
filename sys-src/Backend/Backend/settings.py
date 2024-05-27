@@ -43,6 +43,8 @@ ALLOWED_HOSTS = ["127.0.0.1", "3.71.181.88"]
 
 CORS_ALLOWED_ORIGINS = ["http://3.71.181.88"]
 
+CSRF_TRUSTED_ORIGINS = ["http://3.71.181.88"]
+
 # Application definition
 
 INSTALLED_APPS = [
