@@ -1,0 +1,55 @@
+variables:
+    DOCKER_DRIVER: overlay2
+    
+stages:
+    - setup          
+    - build
+    - test
+    - deploy
+    - cleanup
+
+setup-job:
+    stage: setup
+    script:
+        # '|| true' for first run on new gitlab-runner when these don't exist yet.
+        - docker stop django_webserver || true
+        - docker rm django_webserver || true
+        - docker rmi backend || true
+
+build-job:       
+  stage: build
+  script:
+      - cd sys-src
+      - pwdBackup=${PWD}
+      - echo ${pwdBackup}
+      - chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
+      - cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
+      - ls -la
+      - cd ${pwdBackup}
+      - cd ./Frontend
+      # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
+      - mv .dockerignore .dockerignore.bak
+      - docker build -t frontend .
+      - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+      - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
+      - mv .dockerignore.bak .dockerignore
+      - cd ${pwdBackup}/Backend
+      # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
+      - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
+      - docker build -t backend .
+
+test-job:   
+    stage: test    
+    script:
+        - echo "IMPLEMENT TESTS"
+
+deploy-job:      
+    stage: deploy 
+    script:
+        # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
+        - docker run --rm -d --name django_webserver -p 8000:8000 backend
+
+cleanup-job:
+    stage: cleanup
+    script:
+        - docker rmi frontend
