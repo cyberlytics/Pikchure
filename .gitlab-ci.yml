@@ -15,41 +15,51 @@ setup-job:
         - docker stop django_webserver || true
         - docker rm django_webserver || true
         - docker rmi backend || true
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 build-job:       
-  stage: build
-  script:
-      - cd sys-src
-      - pwdBackup=${PWD}
-      - echo ${pwdBackup}
-      - chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
-      - cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
-      - ls -la
-      - cd ${pwdBackup}
-      - cd ./Frontend
-      # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
-      - mv .dockerignore .dockerignore.bak
-      - docker build -t frontend .
-      - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
-      - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
-      - mv .dockerignore.bak .dockerignore
-      - cd ${pwdBackup}/Backend
-      # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
-      - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
-      - docker build -t backend .
+    stage: build
+    script:
+        - cd sys-src
+        - pwdBackup=${PWD}
+        - echo ${pwdBackup}
+        - chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        - cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        - ls -la
+        - cd ${pwdBackup}
+        - cd ./Frontend
+        # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
+        - mv .dockerignore .dockerignore.bak
+        - docker build -t frontend .
+        - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        - mv .dockerignore.bak .dockerignore
+        - cd ${pwdBackup}/Backend
+        # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
+        - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
+        - docker build -t backend .
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 test-job:   
     stage: test    
     script:
         - echo "IMPLEMENT TESTS"
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 deploy-job:      
     stage: deploy 
     script:
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         - docker run --rm -d --name django_webserver -p 8000:8000 backend
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 cleanup-job:
     stage: cleanup
     script:
         - docker rmi frontend
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
