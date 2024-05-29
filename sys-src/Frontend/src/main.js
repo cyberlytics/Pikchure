@@ -9,6 +9,6 @@ const app = new App({
 });
 
 // Setup routes
-setupRoutes(document.body);
+//setupRoutes(document.body);
 
 export default app;

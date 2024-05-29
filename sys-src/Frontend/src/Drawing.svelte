@@ -100,8 +100,7 @@
 
   function undo() {
     if (historyIndex > 0) {
-      historyIndex--;
-      historyIndex--;
+      historyIndex = historyIndex - 2;
       restoreCanvas(history[historyIndex]);
     }
   }
@@ -143,6 +142,7 @@
     on:mousedown={startDrawing}
     on:mouseup={stopDrawing}
     on:mouseout={stopDrawing}
+    on:blur={stopDrawing}
     on:mousemove={draw}
   ></canvas>
 </main>
