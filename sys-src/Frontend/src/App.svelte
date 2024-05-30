@@ -1,8 +1,15 @@
 <script>
-	export let name;
-	let foo = 'baz'
-	let bar = 'qux'
-	let result = null
+	import { draw } from "svelte/transition";
+import UiSelection from "./UISelection.svelte";
+
+	///COMBOBOX_Drawingstyles
+	const drawing_styles =[
+		{value:"anime", label:"Anime"},
+		{value:"movie", label:"Movie"}
+	];
+
+	
+
 	const csrfToken = getCookie('csrftoken');
 	
 	function getCookie(name) {
@@ -34,19 +41,15 @@
 <main>
 	<p>TTT</p>
 	<h1>Hello {name}!</h1>
-	<p>Visit the <a href="https://svelte.dev/tutorial">Svelte tutorial</a> to learn how to build Svelte apps.</p>
+	<p>Visit the <a href="https://svelte.dev/tutorial">Svelte tutorial</a> to learn how to  be hello.</p>
 	<p>Test</p>
-	<input bind:value={foo} />
-	<input bind:value={bar} />
-	<button type="button" on:click={doPost}>
-		Post it.
-	</button>
+	
+	<UiSelection {drawing_styles}/>
+	
 	<p>
 		Result:
 	</p>
-	<pre>
-	{result}
-	</pre>
+	
 </main>
 
 <style>
