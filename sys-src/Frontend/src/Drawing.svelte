@@ -144,5 +144,6 @@
     on:mouseout={stopDrawing}
     on:blur={stopDrawing}
     on:mousemove={draw}
+    data-testid="canvas"
   ></canvas>
 </main>
