@@ -56,7 +56,7 @@ deploy-job:
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
-        - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
+        - kubectl config use-context gitlab-agent-kubernetes-agent/cct-2024ss-teamrot-pikchure:kubernetes-agent
         - kubectl set image deployments/backend-deployment backend-container=backend:latest
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
