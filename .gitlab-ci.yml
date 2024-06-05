@@ -15,8 +15,8 @@ setup-job:
         - docker stop django_webserver || true
         - docker rm django_webserver || true
         - docker rmi backend || true
-    rules:
-        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 build-job:       
     stage: build
@@ -39,15 +39,15 @@ build-job:
         # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
         - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
         - docker build -t backend .
-    rules:
-        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 test-job:   
     stage: test    
     script:
         - echo "IMPLEMENT TESTS"
-    rules:
-        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 deploy-job:      
     stage: deploy 
@@ -55,12 +55,12 @@ deploy-job:
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl set image deployments/backend-deployment backend-container=backend:latest
-    rules:
-        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 cleanup-job:
     stage: cleanup
     script:
         - docker rmi frontend
-    rules:
-        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
