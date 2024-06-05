@@ -27,7 +27,7 @@ logger.addHandler(ch)
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 logger.info(f"Base dir: {BASE_DIR}")
-
+EC2_IP = "18.192.210.52"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
@@ -39,11 +39,11 @@ SECRET_KEY = 'django-insecure-_i@03*vcscogx$m&iuvwy+&4-l7!_4%9j@kx@t6x-w3574)u-t
 DEBUG = True
 
 # IP address of EC2 instance
-ALLOWED_HOSTS = ["127.0.0.1", "3.71.181.88"]
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", EC2_IP]
 
-CORS_ALLOWED_ORIGINS = ["http://3.71.181.88"]
+CORS_ALLOWED_ORIGINS = [f"http://{EC2_IP}"]
 
-CSRF_TRUSTED_ORIGINS = ["http://3.71.181.88"]
+CSRF_TRUSTED_ORIGINS = [f"http://{EC2_IP}"]
 
 # Application definition
 
