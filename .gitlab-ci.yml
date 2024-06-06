@@ -63,6 +63,7 @@ deploy-job:
         - kubectl config get-contexts
         - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
         - kubectl set image deployments/backend-deployment backend-container=backend:latest
+        - kubectl wait --for=condition=ready pod --all
         - kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
