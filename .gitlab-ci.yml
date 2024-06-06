@@ -55,10 +55,6 @@ deploy-job:
         name: bitnami/kubectl # roffe
         entrypoint: ['']
     script:
-        - >
-            if ! ps -ef | grep -v grep | grep -w -q "kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000"; then
-                kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000
-            fi
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
