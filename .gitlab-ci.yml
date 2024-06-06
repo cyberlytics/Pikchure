@@ -37,7 +37,7 @@ build-job:
         - docker build -t frontend .
         - sudo chown -R $(id -u):$(id -g) ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - sudo chmod -R 755 ${pwdBackup}/Backend/Pikchure/static/Pikchure
-        - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "sudo chmod 777 /app/sveltOutput && npm run build"
+        - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "chmod 777 /app/sveltOutput && npm run build"
         # - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - mv .dockerignore.bak .dockerignore
         - cd ${pwdBackup}/Backend
