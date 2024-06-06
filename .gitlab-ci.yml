@@ -11,6 +11,7 @@ stages:
 setup-job:
     stage: setup
     script:
+        - eval $(minikube docker-env)
         - docker ps -a
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
         - docker stop django_webserver || true
@@ -22,6 +23,7 @@ setup-job:
 build-job:       
     stage: build
     script:
+        - eval $(minikube docker-env)
         - cd sys-src
         - pwdBackup=${PWD}
         - echo ${pwdBackup}
@@ -46,6 +48,7 @@ build-job:
 test-job:   
     stage: test    
     script:
+        - eval $(minikube docker-env)
         - echo "IMPLEMENT TESTS"
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -56,6 +59,7 @@ deploy-job:
         name: bitnami/kubectl # roffe
         entrypoint: ['']
     script:
+        - eval $(minikube docker-env)
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
@@ -67,6 +71,7 @@ deploy-job:
 cleanup-job:
     stage: cleanup
     script:
+        - eval $(minikube docker-env)
         - docker rmi frontend
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
