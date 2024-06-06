@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "FETCH_BASE_URL=http://18.192.210.52:8000 rollup -c",
+    "build": "FETCH_BASE_URL=http://3.122.235.190:8000 rollup -c",
     "dev": "FETCH_BASE_URL=http://127.0.0.1:8000 rollup -c -w",
     "start": "sirv public --no-clear"
   },
