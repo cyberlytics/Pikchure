@@ -39,7 +39,7 @@ SECRET_KEY = 'django-insecure-_i@03*vcscogx$m&iuvwy+&4-l7!_4%9j@kx@t6x-w3574)u-t
 DEBUG = True
 
 # IP address of EC2 instance
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "52.59.199.26"]
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", EC2_IP]
 
 CORS_ALLOWED_ORIGINS = [f"http://{EC2_IP}"]
 
