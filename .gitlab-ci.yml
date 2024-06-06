@@ -32,8 +32,8 @@ build-job:
         - cd ./Frontend
         # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
         - mv .dockerignore .dockerignore.bak
-        - docker build -t frontend .
-        - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - sudo docker build -t frontend .
+        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
         - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - mv .dockerignore.bak .dockerignore
         - cd ${pwdBackup}/Backend
@@ -71,6 +71,6 @@ cleanup-job:
     stage: cleanup
     script:
         - eval $(minikube docker-env)
-        - docker rmi frontend
+        - sudo docker rmi frontend
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
