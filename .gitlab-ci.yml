@@ -38,7 +38,7 @@ build-job:
         - sudo chown -R $(id -u):$(id -g) ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - sudo chmod -R 755 ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
-        - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        # - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - mv .dockerignore.bak .dockerignore
         - cd ${pwdBackup}/Backend
         # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
