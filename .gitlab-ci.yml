@@ -41,7 +41,7 @@ build-job:
         - cd ${pwdBackup}/Backend
         # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
         - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
-        - docker build -t backend .
+        - docker build -t backend:$CI_COMMIT_SHORT_SHA .
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -64,7 +64,7 @@ deploy-job:
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
         - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
-        - kubectl set image deployments/backend-deployment backend-container=backend:latest
+        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_COMMIT_SHORT_SHA
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
