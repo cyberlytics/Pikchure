@@ -21,6 +21,7 @@ setup-job:
 build-job:       
     stage: build
     script:
+        - eval $(minikube docker-env)
         - cd sys-src
         - pwdBackup=${PWD}
         - echo ${pwdBackup}
@@ -31,8 +32,8 @@ build-job:
         - cd ./Frontend
         # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
         - mv .dockerignore .dockerignore.bak
-        - docker build -t frontend .
-        - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - sudo docker build -t frontend .
+        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
         - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - mv .dockerignore.bak .dockerignore
         - cd ${pwdBackup}/Backend
@@ -45,6 +46,7 @@ build-job:
 test-job:   
     stage: test    
     script:
+        - eval $(minikube docker-env)
         - echo "IMPLEMENT TESTS"
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -55,17 +57,21 @@ deploy-job:
         name: bitnami/kubectl # roffe
         entrypoint: ['']
     script:
+        - eval $(minikube docker-env)
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
         - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
         - kubectl set image deployments/backend-deployment backend-container=backend:latest
+        - kubectl wait --for=condition=ready pod --all
+        - kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 cleanup-job:
     stage: cleanup
     script:
-        - docker rmi frontend
+        - eval $(minikube docker-env)
+        - sudo docker rmi frontend
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
