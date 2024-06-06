@@ -11,8 +11,6 @@ stages:
 setup-job:
     stage: setup
     script:
-        - eval $(minikube docker-env)
-        - docker ps -a
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
         - docker stop django_webserver || true
         - docker rm django_webserver || true
@@ -34,14 +32,14 @@ build-job:
         - cd ./Frontend
         # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
         - mv .dockerignore .dockerignore.bak
-        - sudo docker build -t frontend .
-        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
-        # - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        - docker build -t frontend .
+        - docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
         - mv .dockerignore.bak .dockerignore
         - cd ${pwdBackup}/Backend
         # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
         - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
-        - docker build -t backend:$CI_COMMIT_SHORT_SHA .
+        - docker build -t backend .
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -64,7 +62,8 @@ deploy-job:
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
         - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
-        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_COMMIT_SHORT_SHA
+        - kubectl set image deployments/backend-deployment backend-container=backend:latest
+        - kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -72,6 +71,6 @@ cleanup-job:
     stage: cleanup
     script:
         - eval $(minikube docker-env)
-        - sudo docker rmi frontend
+        - docker rmi frontend
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
