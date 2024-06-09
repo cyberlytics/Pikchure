@@ -12,6 +12,12 @@
 
 	let SliderValue = [0];
 
+	import Drawing from './Drawing.svelte';
+
+	export let name;
+	let foo = 'baz'
+	let bar = 'qux'
+	let result = null
 	const csrfToken = getCookie('csrftoken');
 	
 	function getCookie(name) {
@@ -49,6 +55,7 @@
 </script>
 
 <main>
+	<Drawing />
 	<p>TTT</p>
 	<p>Visit the <a href="https://svelte.dev/tutorial">Svelte tutorial</a> to learn how to  be hello.</p>
 	<p>Test</p>
