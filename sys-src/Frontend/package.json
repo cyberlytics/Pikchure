@@ -30,6 +30,7 @@
   "dependencies": {
     "canvas": "^2.11.2",
     "page": "^1.11.6",
+    "bits-ui": "^0.21.10",
     "sirv-cli": "^2.0.0"
   }
 }
