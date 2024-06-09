@@ -19,7 +19,9 @@
     "@testing-library/svelte": "^5.1.0",
     "@testing-library/user-event": "^14.5.2",
     "@vitest/ui": "^1.6.0",
+    "autoprefixer": "^10.4.19",
     "jsdom": "^24.1.0",
+    "postcss": "^8.4.38",
     "rollup": "^3.15.0",
     "rollup-plugin-css-only": "^4.3.0",
     "rollup-plugin-livereload": "^2.0.0",
@@ -28,9 +30,12 @@
     "vitest": "^1.6.0"
   },
   "dependencies": {
+    "bits-ui": "^0.21.10",
     "canvas": "^2.11.2",
     "page": "^1.11.6",
-    "bits-ui": "^0.21.10",
-    "sirv-cli": "^2.0.0"
+    "rollup-plugin-postcss": "^4.0.2",
+    "sirv-cli": "^2.0.0",
+    "svelte-preprocess": "^5.1.4",
+    "tailwindcss": "^3.4.4"
   }
 }

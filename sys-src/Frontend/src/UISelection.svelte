@@ -1,7 +1,5 @@
 <script>
     import { Select } from "bits-ui";
-    import { flyAndScale } from "@/utils/index.js";
-    import { Check, CaretUpDown } from "$icons/index.js";
    
     export let items = [];
     
@@ -14,11 +12,9 @@
     >
       
       <Select.Value class="text-sm" placeholder="Select a theme" />
-      <CaretUpDown class="ml-auto size-6 text-muted-foreground" />
     </Select.Trigger>
     <Select.Content
       class="w-full rounded-xl border border-muted bg-background px-1 py-3 shadow-popover outline-none"
-      transition={flyAndScale}
       sideOffset={8}
     >
       {#each items as item}
@@ -29,7 +25,6 @@
         >
           {item.label}
           <Select.ItemIndicator class="ml-auto" asChild={false}>
-            <Check />
           </Select.ItemIndicator>
         </Select.Item>
       {/each}

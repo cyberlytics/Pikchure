@@ -2,6 +2,7 @@
 	import UiSelection from "./UISelection.svelte";
 	import {Button} from "bits-ui";
 	import {Slider} from "bits-ui";
+	import Tailwindcss from "./Tailwind.svelte";
 
 
 	///COMBOBOX_Drawingstyles
@@ -13,18 +14,6 @@
 	let SliderValue = [0];
 
 	import Drawing from './Drawing.svelte';
-
-	export let name;
-	let foo = 'baz'
-	let bar = 'qux'
-	let result = null
-	const csrfToken = getCookie('csrftoken');
-	
-	function getCookie(name) {
-  		const value = `; ${document.cookie}`;
-  		const parts = value.split(`; ${name}=`);
-  		if (parts.length === 2) return parts.pop().split(';').shift();
-	}
 	
 	// async function doPost () {
 	// 	console.log("Post worked");
@@ -54,10 +43,12 @@
 
 </script>
 
+<Tailwindcss/>
+
 <main>
 	<Drawing />
 	<p>TTT</p>
-	<p>Visit the <a href="https://svelte.dev/tutorial">Svelte tutorial</a> to learn how to  be hello.</p>
+	<p>Visit the <a href="https://svelte.dev/tutorial">Svelte tutorial</a> to learn how to be hello.</p>
 	<p>Test</p>
 	
 	<UiSelection {drawing_styles}/>

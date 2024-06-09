@@ -6,6 +6,7 @@ import resolve from '@rollup/plugin-node-resolve';
 import livereload from 'rollup-plugin-livereload';
 import css from 'rollup-plugin-css-only';
 import replace from "@rollup/plugin-replace";
+import sveltePreprocess from 'svelte-preprocess';
 
 const production = !process.env.ROLLUP_WATCH;
 
@@ -36,16 +37,19 @@ export default {
 		sourcemap: true,
 		format: 'iife',
 		name: 'app',
-		// file: 'public/build/bundle.js'
+		// file: 'public/build/bundle.js',
 		// file: "../Backend/Pikchure/static/Pikchure/bundle.js"
 		file: "/app/svelteOutput/bundle.js"
 	},
 	plugins: [
 		replace({
-			preventAssignment: true,
-			"FETCH_BASE_URL": `"${process.env.FETCH_BASE_URL}"`,
-		}),
+            preventAssignment: true,
+            "FETCH_BASE_URL": `"${process.env.FETCH_BASE_URL}"`,
+        }),
 		svelte({
+			preprocess: sveltePreprocess({
+                postcss: true,
+            }),
 			compilerOptions: {
 				// enable run-time checks when not in production
 				dev: !production,
@@ -63,11 +67,10 @@ export default {
 		// https://github.com/rollup/plugins/tree/master/packages/commonjs
 		resolve({
 			browser: true,
-			dedupe: ['svelte'],
-			exportConditions: ['svelte']
+			dedupe: ['svelte']
 		}),
 		commonjs(),
-
+		
 		// In dev mode, call `npm run start` once
 		// the bundle has been generated
 		!production && serve(),

@@ -1,4 +1,0 @@
-services:
-  backend:    
-    command: python3 manage.py test
-    
