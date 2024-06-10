@@ -2,6 +2,8 @@ from flask import Flask, render_template, request, url_for, redirect, Blueprint
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required
 import logging
+from pix2pix_model import run_model
+import base64
 
 logger = logging.getLogger('Backend')
 logger.setLevel(logging.DEBUG)
@@ -71,7 +73,19 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for("index"))
+
+@app.route('/generateImage', methods=['POST'])
+def predict():    
+    data = request.json    
+    image = run_model(data['input_image'], data['prompt'], data['gamma'], data['seed'])    
+    return base64.b64encode(image).decode('utf-8')
  
+
+@app.route('/generateImageMock', methods=['POST'])
+def predict():    
+    with open('./static_permanent/Image_test.png', 'rb') as img_file:
+        img_data = img_file.read()
+    return base64.b64encode(img_data).decode('utf-8')
  
 @app.route("/")
 @login_required
