@@ -6,16 +6,34 @@ services:
       - "SvelteOutput:/app/svelteOutput"
       - "./Frontend/src:/app/src"
 
-  backend:
-    build: ./Backend
-    command: /bin/ash -c "python3 manage.py makemigrations && python3 manage.py migrate && python3 -u manage.py runserver 0.0.0.0:8000"
-    ports:
-      - 8000:8000
+  # Used for django authentication
+  postgresql:
+  # Latest version (16.0) doesn't work yet
+    image: postgres:15.4
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgresql
+      - POSTGRES_PORT=5432
+      - PGDATA=/var/lib/postgresql/data/pgdata
     volumes:
-      - "./Backend:/app"
-      - "SvelteOutput:/app/Pikchure/static/Pikchure"
+      - "UserData:/var/lib/postgresql/data"
+
+  backend:
+    build: ./Backend2
+    # command: /bin/ash -c "python3 manage.py wait_for_database && python3 manage.py makemigrations && python3 manage.py migrate && python3 -u manage.py runserver 0.0.0.0:8000"
+    command: /bin/ash -c "flask run --host=0.0.0.0"
+    ports:
+      # - 8000:8000
+      - 5000:5000
+    volumes:
+      # - "./Backend:/app"
+      - "./Backend2:/app"
+      # - "SvelteOutput:/app/Pikchure/static/Pikchure"
+      - "SvelteOutput:/app/static"
     depends_on:
       - frontend
+      - postgresql
 
   pix2pix:
     build: ./pix2pix_model
@@ -32,5 +50,7 @@ services:
               capabilities: [gpu]
 
 volumes:
+  UserData:
+    external: true
   SvelteOutput:
     external: true
