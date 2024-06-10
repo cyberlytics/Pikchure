@@ -1,4 +1,4 @@
 services:
   backend:    
-    command: python3 manage.py test
+    command: python3 test_app.py
     
