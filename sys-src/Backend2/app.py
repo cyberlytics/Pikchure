@@ -2,8 +2,11 @@ from flask import Flask, render_template, request, url_for, redirect, Blueprint
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required
 import logging
-from pix2pix_model import run_model
+import sys
 import base64
+
+sys.path.append("pix2pix_model")
+from pix2pix_model.run_model import run_model
 
 logger = logging.getLogger('Backend')
 logger.setLevel(logging.DEBUG)
