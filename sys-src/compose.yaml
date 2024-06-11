@@ -22,7 +22,7 @@ services:
   backend:
     build: ./Backend2
     # command: /bin/ash -c "python3 manage.py wait_for_database && python3 manage.py makemigrations && python3 manage.py migrate && python3 -u manage.py runserver 0.0.0.0:8000"
-    command: /bin/ash -c "flask run --host=0.0.0.0"
+    command: /bin/bash -c "flask run --host=0.0.0.0"
     ports:
       # - 8000:8000
       - 5000:5000
