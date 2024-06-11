@@ -4,6 +4,8 @@ from flask_login import LoginManager, UserMixin, login_user, logout_user, login_
 import logging
 import sys
 import base64
+import json
+import io
 
 sys.path.append("pix2pix_model")
 from pix2pix_model.run_model import run_model
@@ -79,13 +81,18 @@ def logout():
 
 @app.route('/generateImage', methods=['POST'])
 def predict():    
-    data = request.json    
-    image = run_model(data['input_image'], data['prompt'], data['gamma'], data['seed'])    
-    return base64.b64encode(image).decode('utf-8')
+    data = json.loads(request.json)    
+    image = run_model(data['input_image'][1:], data['prompt'], data['gamma'], data['seed'])
+    
+    buffered = io.BytesIO()
+    image.save(buffered, format="PNG")
+    img_str = str(base64.b64encode(buffered.getvalue()))
+    
+    return {'image': img_str}
  
 
 @app.route('/generateImageMock', methods=['POST'])
-def predict():    
+def returnTestImage():    
     with open('./static_permanent/Image_test.png', 'rb') as img_file:
         img_data = img_file.read()
     return base64.b64encode(img_data).decode('utf-8')
