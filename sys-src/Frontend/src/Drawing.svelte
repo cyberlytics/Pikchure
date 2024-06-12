@@ -1,12 +1,19 @@
 <script>
   import { onMount } from 'svelte';
+  import { writable, get } from 'svelte/store';
 
   let canvas;
   let ctx;
   let drawing = false;
   let currentTool = 'pen';
-  let history = [];
-  let historyIndex = -1;
+  export var history = writable([]);
+  export var historyIndex = writable(-1);
+
+  var historyIndexContent = 0;
+  const unsubscribeHistoryIndex = historyIndex.subscribe((value) => historyIndexContent = value)
+
+  var historyContent = 0;
+  const unsubscribeHistory = history.subscribe((value) => historyContent = value)
 
   onMount(() => {
     ctx = canvas.getContext('2d');
@@ -90,19 +97,28 @@
   }
 
   function addHistory() {
+    console.log(historyContent);
     // Add the current state of the canvas to the history
-    if (historyIndex < history.length - 1) {
-      history = history.slice(0, historyIndex + 1);
-    }
-    history.push(canvas.toDataURL());
-    historyIndex++;
+    history.update(historyArray => {
+      if (historyIndexContent > -1) {
+        historyArray = historyArray.slice(0, historyIndexContent + 1);
+      }
+      return [...historyArray, canvas.toDataURL()];
+    });
+    historyIndex.update((n) => n + 1);
   }
 
   function undo() {
-    if (historyIndex > 0) {
-      historyIndex = historyIndex - 2;
-      restoreCanvas(history[historyIndex]);
-    }
+    historyIndex.update(index => {
+      if (index > 0) {
+        restoreCanvas(historyContent[index - 2]);
+        return index - 2;
+      }
+      else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      return index;
+    });
   }
 
   function restoreCanvas(dataUrl) {
