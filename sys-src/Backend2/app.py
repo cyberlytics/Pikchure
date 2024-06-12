@@ -6,6 +6,7 @@ import sys
 import base64
 import json
 import io
+import pymongo
 
 sys.path.append("pix2pix_model")
 from pix2pix_model.run_model import run_model
@@ -42,7 +43,12 @@ db.init_app(app)
  
 with app.app_context():
     db.create_all()
- 
+
+mongoclient = pymongo.MongoClient("mongodb://127.0.0.1:27017/")
+mongoDB = mongoclient["MongoDB"]
+
+imageHistory = mongoDB["imageHistory"]
+
 @login_manager.user_loader
 def loader_user(user_id):
     logger.info(f"XXXXXXXX: {user_id}")
@@ -87,7 +93,9 @@ def predict():
     buffered = io.BytesIO()
     image.save(buffered, format="PNG")
     img_str = str(base64.b64encode(buffered.getvalue()))
-    
+
+    document = {"inputImage": data['input_image'][1:], "prompt": data['prompt'], "gamma": data['gamma'], "seed": data['seed'], "outputImage": img_str}
+    insertDocumentMongo(collection=imageHistory, document=document)
     return {'image': img_str}
  
 
@@ -95,12 +103,16 @@ def predict():
 def returnTestImage():    
     with open('./static_permanent/Image_test.png', 'rb') as img_file:
         img_data = img_file.read()
-    return base64.b64encode(img_data).decode('utf-8')
+        
+    return {'image': str(base64.b64encode(img_data).decode('utf-8'))}
  
 @app.route("/")
 @login_required
 def index():
     return render_template("index.html")
+
+def insertDocumentMongo(collection, document):    
+    collection.insert_one(document)
  
  
 if __name__ == "__main__":

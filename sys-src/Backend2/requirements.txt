@@ -3,6 +3,7 @@ flask-login
 flask_sqlalchemy
 psycopg2-binary
 Flask-Testing
+pymongo
 
 #Model stuff
 clip @ git+https://github.com/openai/CLIP.git
