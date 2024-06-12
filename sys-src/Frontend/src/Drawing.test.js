@@ -31,6 +31,8 @@ describe("Drawing", () => {
       }
       return originalCreateElement.call(document, element);
     });
+
+    HTMLAnchorElement.prototype.click = vi.fn();
   });
 
   test('should draw something on the canvas', () => {
