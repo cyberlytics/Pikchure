@@ -4,9 +4,12 @@ from flask import Flask, request, jsonify
 from flask_testing import TestCase
 import base64
 from PIL import Image
+import pymongo
 import io
 import json
+import os
 from pix2pix_model.run_model import run_model
+from app import insertDocumentMongo
 
 
 # Assuming this is the Flask app
@@ -83,6 +86,47 @@ class MyTest(TestCase):
         
         self.assertIn('image', response_data)        
         #self.assertEqual(response_data['image'], out_str)   
+
+    def test_mongo_insert(self):
+        MONGO_URI = "mongodb://root:example@mongo:27017/"
+        mongoclient = pymongo.MongoClient(MONGO_URI)
+        mongoDB = mongoclient["MongoDB"]
+
+        imageHistory = mongoDB["imageHistory"]
+
+        img_input = Image.open('./static_permanent/sketch_input.png')
+        buffered_input = io.BytesIO()
+        img_input.save(buffered_input, format="PNG")
+        img_input_str = str(base64.b64encode(buffered_input.getvalue()))
+        
+        img_output = Image.open('./static_permanent/sketch_output.png')
+        buffered_output = io.BytesIO()
+        img_output.save(buffered_output, format="PNG")
+        img_output_str = str(base64.b64encode(buffered_output.getvalue()))
+
+        document ={
+            'input_image': img_input_str,
+            'prompt': 'ethereal fantasy concept art of an asteroid. magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy',
+            'gamma': 0.4,
+            'seed': 42,
+            'output_image': img_output_str
+        }
+
+        insertDocumentMongo(imageHistory, document)
+        query = {"gamma": 0.4}
+        doc = imageHistory.find(query)
+        for x in doc:
+            self.assertIn('_id', x.keys())
+            self.assertIn('input_image', x.keys())
+            self.assertIn('prompt', x.keys())
+            self.assertIn('gamma', x.keys())
+            self.assertIn('seed', x.keys())
+            self.assertIn('output_image', x.keys())
+
+            self.assertEqual(x['gamma'], 0.4)
+            self.assertEqual(x['prompt'], 'ethereal fantasy concept art of an asteroid. magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy')
+            self.assertEqual(x['seed'], 42)
+            
 
 if __name__ == '__main__':
     unittest.main()
