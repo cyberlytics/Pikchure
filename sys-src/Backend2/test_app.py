@@ -9,28 +9,27 @@ import io
 import json
 import os
 from pix2pix_model.run_model import run_model
-from app import insertDocumentMongo
-
+from app import insertDocumentMongo, Users, db, app
 
 # Assuming this is the Flask app
-app = Flask(__name__)
+# app = Flask(__name__)
 
-@app.route('/generateImageMock', methods=['GET'])
-def returnImage():
-    with open('./static_permanent/Image_test.png', 'rb') as image_file:
-        image_data = image_file.read()
-    return {'image': base64.b64encode(image_data).decode('utf-8')}
+# @app.route('/generateImageMock', methods=['GET'])
+# def returnImage():
+#     with open('./static_permanent/Image_test.png', 'rb') as image_file:
+#         image_data = image_file.read()
+#     return {'image': base64.b64encode(image_data).decode('utf-8')}
 
-@app.route('/generateImage', methods=['POST'])
-def predict():    
-    data = json.loads(request.json)    
-    image = run_model(data['input_image'][1:], data['prompt'], data['gamma'], data['seed'])
+# @app.route('/generateImage', methods=['POST'])
+# def predict():    
+#     data = json.loads(request.json)    
+#     image = run_model(data['input_image'][1:], data['prompt'], data['gamma'], data['seed'])
     
-    buffered = io.BytesIO()
-    image.save(buffered, format="PNG")
-    img_str = str(base64.b64encode(buffered.getvalue()))
+#     buffered = io.BytesIO()
+#     image.save(buffered, format="PNG")
+#     img_str = str(base64.b64encode(buffered.getvalue()))
     
-    return {'image': img_str}
+#     return {'image': img_str}
 
 # Test class using Flask-Testing
 class MyTest(TestCase):
@@ -38,6 +37,7 @@ class MyTest(TestCase):
     def create_app(self):
         # Configure the app for testing
         app.config['TESTING'] = True
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
         return app
 
     def test_generate_image_mock(self):
@@ -92,7 +92,10 @@ class MyTest(TestCase):
         mongoclient = pymongo.MongoClient(MONGO_URI)
         mongoDB = mongoclient["MongoDB"]
 
-        imageHistory = mongoDB["imageHistory"]
+        # imageHistory = mongoDB["imageHistory"]
+        # Use special collection so that artifacts from previous tests don't affect the current test run
+        imageHistory = mongoDB["justForTesting"]
+        imageHistory.drop()
 
         img_input = Image.open('./static_permanent/sketch_input.png')
         buffered_input = io.BytesIO()
@@ -127,6 +130,60 @@ class MyTest(TestCase):
             self.assertEqual(x['prompt'], 'ethereal fantasy concept art of an asteroid. magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy')
             self.assertEqual(x['seed'], 42)
             
+    def test_register_page_exists(self):
+        response = self.client.get("/register")
+        self.assertEqual(response.status_code, 200)
+
+    def test_register_page_user_doesnt_exist_yet(self):
+        db.create_all()
+        
+        self.client.post("/register", data={"username": "test", "password": "123"})
+        db.session.commit()
+        
+        assert Users.query.filter_by(username="test").first() != None
+        
+        db.session.remove()
+        db.drop_all()
+        
+    def test_register_page_user_already_exists(self):
+        db.create_all()
+        user = Users(username="test", password="123")
+        db.session.add(user)
+        db.session.commit()
+        
+        response = self.client.post("/register", data={"username": "test", "password": "123"})
+        
+        self.assertEqual(response.status_code, 200)
+        
+        db.session.remove()
+        db.drop_all()
+
+    def test_login_page_exists(self):
+        response = self.client.get("/login")
+        self.assertEqual(response.status_code, 200)
+        
+    def test_logout_redirects_to_login(self):
+        response = self.client.get("/logout")
+        self.assertEqual(response.location, "/")
+
+    def test_sqlalchemy_insert_and_get_user(self):
+        db.create_all()
+        user = Users(username="test", password="123")
+        db.session.add(user)
+        db.session.commit()
+        
+        assert user in db.session
+        assert Users.query.filter_by(id=user.id).first() != None
+        
+        db.session.remove()
+        db.drop_all()
+        
+    def test_sqlalchemy_get_nonexisting_user(self):
+        db.create_all()
+        self.assertEqual(Users.query.filter_by(username="Nonexisting").first(), None)
+        
+        db.session.remove()
+        db.drop_all()
 
 if __name__ == '__main__':
     unittest.main()
