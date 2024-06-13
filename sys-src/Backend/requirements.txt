@@ -3,3 +3,5 @@ djangorestframework
 django-cors-headers
 pillow
 urllib3
+django-probes
+psycopg2-binary

@@ -1,3 +1,11 @@
+flask
+flask-login
+flask_sqlalchemy
+psycopg2-binary
+Flask-Testing
+pymongo
+
+#Model stuff
 clip @ git+https://github.com/openai/CLIP.git
 einops>=0.6.1
 numpy>=1.24.4
@@ -12,7 +20,6 @@ torchaudio>=2.0.2
 torchdata
 torchmetrics>=1.0.1
 torchvision>=0.15.2
-flask
 tqdm>=4.65.0
 transformers==4.35.2
 triton

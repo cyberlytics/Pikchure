@@ -1,15 +1,22 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.views.generic import TemplateView
 from django.contrib.auth.models import Group, User
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import Permission, User
+from django.template.defaulttags import register
+from django.conf import settings
 from urllib3 import HTTPResponse
 from rest_framework import permissions, viewsets, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
+from rest_framework.permissions import IsAuthenticated
 from Pikchure.serializer import GroupSerializer, ImageModelSerializer, UserSerializer
 from django.views.decorators.csrf import csrf_exempt
 import logging
+import re
 from PIL import Image
 
 logger = logging.getLogger('Backend')
@@ -22,10 +29,46 @@ formatter = logging.Formatter('%(asctime)s - %(name)s %(message)s')
 ch.setFormatter(formatter)
 logger.addHandler(ch)
 
+@register.filter
+def get_item(dictionary, key):
+    return dictionary.get(key)
+
+@register.filter
+def isUnorderedList(value):
+    return str(value).find('<ul>') != -1
+
+@register.filter
+def reformatUnorderedList(value):
+    value = str(value)
+    try:
+        value = re.sub(r"^<ul>", '<ul class="list-unstyled text-muted"', value)
+    except:
+        pass
+
+    return value 
+
 # Create your views here.
+
+def signup(request):
+    logger.info("XXX: {}".format(request.method))
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect('/accounts/login')
+
+    elif request.method == 'GET':
+        form = UserCreationForm()
+    return render(request, 'registration/signup.html', {'form': form})
+
+@login_required
+def index(request):
+    return render(request, "Pikchure/index.html")
 
 class SvelteView(APIView):
     renderer_classes = [JSONRenderer, TemplateHTMLRenderer]
+    # permission_classes = [IsAuthenticated]
     template_name = "Pikchure/index.html"
 
     def get (self, request, format=None):
