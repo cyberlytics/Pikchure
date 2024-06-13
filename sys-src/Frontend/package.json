@@ -7,8 +7,8 @@
     "build": "FETCH_BASE_URL=http://52.59.199.26:8000 rollup -c",
     "dev": "FETCH_BASE_URL=http://127.0.0.1:8000 rollup -c -w",
     "start": "sirv public --no-clear --single",
-    "test": "vitest",
-    "test:ui": "vitest --ui"
+    "test": "vitest --pool=forks",
+    "test:ui": "vitest --ui --coverage --pool=forks"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^24.0.0",
@@ -18,8 +18,12 @@
     "@testing-library/jest-dom": "^6.4.5",
     "@testing-library/svelte": "^5.1.0",
     "@testing-library/user-event": "^14.5.2",
+    "@vitest/coverage-v8": "^1.6.0",
     "@vitest/ui": "^1.6.0",
+    "autoprefixer": "^10.4.19",
+    "canvas": "^2.11.2",
     "jsdom": "^24.1.0",
+    "postcss": "^8.4.38",
     "rollup": "^3.15.0",
     "rollup-plugin-css-only": "^4.3.0",
     "rollup-plugin-livereload": "^2.0.0",
@@ -28,9 +32,11 @@
     "vitest": "^1.6.0"
   },
   "dependencies": {
-    "canvas": "^2.11.2",
-    "page": "^1.11.6",
     "bits-ui": "^0.21.10",
-    "sirv-cli": "^2.0.0"
+    "page": "^1.11.6",
+    "rollup-plugin-postcss": "^4.0.2",
+    "sirv-cli": "^2.0.0",
+    "svelte-preprocess": "^5.1.4",
+    "tailwindcss": "^3.4.4"
   }
 }
