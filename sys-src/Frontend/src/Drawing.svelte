@@ -133,7 +133,7 @@
 
 <style>
   canvas {
-    border: 1px solid black;
+    border: 1px solid rgb(57, 56, 56);
     cursor: crosshair;
   }
   .toolbar {
@@ -141,6 +141,7 @@
   }
   .toolbar button {
     margin-right: 5px;
+    color: white;
   }
 </style>
 
