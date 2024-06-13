@@ -5,8 +5,41 @@
 
 	///Selection Drawing styles
 	let drawing_styles =[
-		{value:"anime", label:"Anime"},
-		{value:"movie", label:"Movie"}
+        {label: "Cinematic",
+        value: "cinematic still {prompt} . emotional, harmonious, vignette, highly detailed, high budget, bokeh, cinemascope, moody, epic, gorgeous, film grain, grainy",
+    },
+    {
+        label: "3D Model",
+        value: "professional 3d model {prompt} . octane render, highly detailed, volumetric, dramatic lighting",
+    },
+    {
+        label: "Anime",
+        value: "anime artwork {prompt} . anime style, key visual, vibrant, studio anime,  highly detailed",
+    },
+    {
+        label: "Digital Art",
+        value: "concept art {prompt} . digital artwork, illustrative, painterly, matte painting, highly detailed",
+    },
+    {
+        label: "Photographic",
+        value: "cinematic photo {prompt} . 35mm photograph, film, bokeh, professional, 4k, highly detailed",
+    },
+    {
+        label: "Pixel art",
+        value: "pixel-art {prompt} . low-res, blocky, pixel art style, 8-bit graphics",
+    },
+    {
+        label: "Fantasy art",
+        value: "ethereal fantasy concept art of  {prompt} . magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy",
+    },
+    {
+        label: "Neonpunk",
+        value: "neonpunk style {prompt} . cyberpunk, vaporwave, neon, vibes, vibrant, stunningly beautiful, crisp, detailed, sleek, ultramodern, magenta highlights, dark purple shadows, high contrast, cinematic, ultra detailed, intricate, professional",
+    },
+    {
+        label: "Manga",
+        value: "manga style {prompt} . vibrant, high-energy, detailed, iconic, Japanese comic style",
+    },
 	];
 
 	let selected_drawing_style
@@ -57,7 +90,6 @@
 <Tailwindcss/>
 
 
-
 <main>
 	<div class ="grid grid-cols-12 grid-rows-6 gap-4 h-screen">
 		
@@ -85,13 +117,13 @@
 
         <!-- Prompt  -->
         <div class="bg-gray-600 col-start-2 row-start-4 col-span-3 row-span-1 flex items-center rounded">
-            <label for="Prompt" class="text-white mr-2">Prompt:</label>
-            <input type="text" class="border-2 border-white p-2 rounded">
+            <label for="prompt" id="PromptLabel" class="text-white mr-2">Prompt:</label>
+            <input id="prompt" type="text" class="border-2 border-white p-2 rounded">
         </div>
 
         <!-- Drawing Style  -->
         <div class="bg-gray-600 rounded col-start-2 row-start-5 col-span-2 row-span-1 flex items-center style">
-            <label for="Style" class="text-white mr-2">Style:</label> 
+            <div class="text-white mr-2">Style:</div> 
             <select bind:value={selected_drawing_style} class="border-2 p-2 rounded">
                 {#each drawing_styles as style}
     			<option value={style.value}>{style.label}</option>
@@ -100,23 +132,21 @@
         </div>
 
         <!-- Prompt Style  -->
-        <div class="rounded bg-gray-600 col-start-4 row-start-5 col-span-2 row-span-1 flex items-center prompt-template">
-            <label for="Style Template" class="mr-2 text-white">Prompt Style Template:</label>
-            <select bind:value={selected_prompt_style} class="border-2 p-2 rounded">
-				{#each prompt_styles as style}
-    			<option value={style.value}>{style.label}</option>
-  				{/each}
-            </select>
+        <div class="rounded bg-gray-600 col-start-4 row-start-5 col-span-2 row-span-1 flex items-center prompt-template w-full">
+            <div class="mr-2 text-white">Prompt Style Template:</div>
+            <div class="w-full h-full  border-2 p-2 rounded text-white w-full break-words">
+				{selected_drawing_style}.value
+            </div>
         </div>
 
         <!-- Sketch Guidance  -->
         <div class="flex gap-4 rounded bg-gray-600 col-start-2 row-start-6 col-span-2 flex flex-col">
-			<div class ="flex gap-4">
-				<label for="guidance" class="text-white mr-2">Sketch guidance:</label>
-				<label for="guidance_label" id="guidance_label" class="range-label text-white"></label>
-			</div>
+			 <div class ="flex gap-4"> 
+				<div class="text-white mr-2">Sketch guidance:</div>
+				<div  id="guidance_label" class="range-label text-white">0.5</div>
+			</div> 
             
-            <input type="range" id="guidance_range" onchange="guidance_changed(this.value);"  min="0" max="1" step="0.01" value = "0.5">
+          <input type="range" id="guidance_range" onchange="guidance_changed(this.value);"  min="0" max="1" step="0.01" value = "0.5"> 
         </div>
 
         
@@ -124,9 +154,9 @@
         <!-- Seeding  -->
         <div class="bg-gray-600 rounded col-start-4 row-start-6 col-span-2 grid grid-cols-2 gap-4">
 			<div class="flex flex-col gap-4">
-				<label for="Seed" class="mr-2 text-white">Seed:</label>
+				<div for="Seed" class="mr-2 text-white">Seed:</div>
 		
-				<input bind:value={seed_value} type="number">
+				<input id="Seed" bind:value={seed_value} type="number">
 			</div>
             <div class="py-8" >
 				<button on:click={RandomCommand} class="active:scale-90 bg-gray-700 hover:bg-dark/90 text-white rounded active:transition-all">Random</button>
