@@ -8,7 +8,6 @@ function createCanvasMock() {
   const canvas = createCanvas();
   const ctx = canvas.getContext('2d');
 
-  // Add any additional mock methods if needed
   ctx.fillRect = vi.fn();
   ctx.lineTo = vi.fn();
   ctx.stroke = vi.fn();
@@ -39,13 +38,11 @@ describe("Drawing", () => {
     const { container } = render(Drawing);
     const canvas = container.querySelector('canvas');
     const ctx = canvas.getContext('2d');
-    
-    // Perform some actions on the component that triggers canvas drawing
+
     fireEvent.mouseDown(canvas, { clientX: 50, clientY: 50 });
     fireEvent.mouseMove(canvas, { clientX: 100, clientY: 100 });
     fireEvent.mouseUp(canvas);
-    
-    // Now check if the canvas drawing methods were called as expected
+
     expect(ctx.lineTo).toHaveBeenCalled();
     expect(ctx.stroke).toHaveBeenCalled();
   });
@@ -79,30 +76,6 @@ describe("Drawing", () => {
     await fireEvent.click(saveButton);
     
     expect(toDataURLMock).toHaveBeenCalled();
-  });
-  
-  test('should send the image', async () => {
-    const { getByText, container } = render(Drawing);
-    const sendButton = getByText('Send');
-    const canvas = container.querySelector('canvas');
-    
-    // Mock the toBlob method
-    const toBlobMock = vi.fn().mockImplementation((callback) => callback(new Blob()));
-    canvas.toBlob = toBlobMock;
-    
-    // Mock fetch
-    global.fetch = vi.fn().mockResolvedValue({ ok: true });
-    
-    await fireEvent.click(sendButton);
-    
-    expect(toBlobMock).toHaveBeenCalled();
-    expect(fetch).toHaveBeenCalledWith(
-      'https://your-post-url.com/upload',
-      expect.objectContaining({
-        method: 'POST',
-        body: expect.any(FormData)
-      })
-    );
   });
   
   test('should undo drawing', async () => {

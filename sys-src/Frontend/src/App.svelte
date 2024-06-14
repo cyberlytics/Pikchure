@@ -2,6 +2,7 @@
 	import Drawing from './Drawing.svelte';
 	import Tailwindcss from "./Tailwind.svelte";
 
+    let sendImageComponent;
 
 	///Selection Drawing styles
 	let drawing_styles =[
@@ -95,12 +96,12 @@
 		
         <!-- Drawing:    -->
 		<div class="col-start-2 col-span-3 row-start-1 row-span-2" >
-			<Drawing/>
+			<Drawing bind:this={sendImageComponent}/>
 		</div>       
 
         <!-- Run Button -->
         <div class="col-start-6 row-start-2">
-            <button class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
+            <button on:click={sendImageComponent.sendImage} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
                 hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
         </div>
 
