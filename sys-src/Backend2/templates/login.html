@@ -10,6 +10,9 @@
     
     <body>
         <div class="d-flex flex-column align-items-center justify-content-center h-100">
+            {% if error is not none %}
+                <h2 class="text-danger">{{ error }}</h2>
+            {% endif %}
             <h1>Login to your account</h1>
             <form action="#" method="post">
                 <div class="form-outline">
@@ -20,7 +23,7 @@
                     <label for="password" class="form-label">Password:</label>
                     <input type="password" name="password" class="form-control"/>
                 </div>
-                <button type="submit" class="btn btn-success mt-2">Submit</button>
+                <button type="submit" class="btn btn-success mt-2">Login</button>
             </form>
             <h2 class="mt-4">No Account?</h2>
             <a class="btn btn-primary" role="button" href="/register">Sign Up</a>

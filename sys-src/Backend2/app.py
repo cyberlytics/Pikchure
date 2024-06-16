@@ -44,41 +44,44 @@ db.init_app(app)
 with app.app_context():
     db.create_all()
 
-mongoclient = pymongo.MongoClient("mongodb://127.0.0.1:27017/")
+# MONGO_URI = "mongodb://127.0.0.1:27017/"
+MONGO_URI = "mongodb://root:example@mongo:27017/"
+mongoclient = pymongo.MongoClient(MONGO_URI)
 mongoDB = mongoclient["MongoDB"]
 
 imageHistory = mongoDB["imageHistory"]
 
 @login_manager.user_loader
 def loader_user(user_id):
-    logger.info(f"XXXXXXXX: {user_id}")
-    x = Users.query.get(user_id)
-    logger.info(f"YYYYYYYYY: {x}")
-    
-    return x
- 
+    return Users.query.get(user_id)
  
 @app.route('/register', methods=["GET", "POST"])
 def register():
     if request.method == "POST":
         user = Users(username=request.form.get("username"),
                      password=request.form.get("password"))
-        db.session.add(user)
-        db.session.commit()
-        return redirect(url_for("login"))
+        
+        if not Users.query.filter_by(username=user.username).first():
+            db.session.add(user)
+            db.session.commit()
+            return redirect(url_for("login"))
+        else:
+            return render_template("sign_up.html", error="Username already exists")
+
     return render_template("sign_up.html")
- 
  
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        user = Users.query.filter_by(
-            username=request.form.get("username")).first()
-        if user.password == request.form.get("password"):
+        user = Users.query.filter_by(username=request.form.get("username")).first()
+
+        if not user or user.password != request.form.get("password"):
+            return render_template("login.html", error="Invalid username or password")
+        else:
             login_user(user)
             return redirect(url_for("index"))
+
     return render_template("login.html")
- 
  
 @app.route("/logout")
 def logout():
@@ -99,7 +102,7 @@ def predict():
     return {'image': img_str}
  
 
-@app.route('/generateImageMock', methods=['POST'])
+@app.route('/generateImageMock', methods=['GET', 'POST'])
 def returnTestImage():    
     with open('./static_permanent/Image_test.png', 'rb') as img_file:
         img_data = img_file.read()
