@@ -1,6 +1,9 @@
 <script>
   import { onMount } from 'svelte';
   import { writable, get } from 'svelte/store';
+  import Tailwind from './Tailwind.svelte';
+  import { faSave, faUndo, faPen, faEraser } from '@fortawesome/free-solid-svg-icons';
+  import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 
   let canvas;
   let ctx;
@@ -10,10 +13,10 @@
   export var historyIndex = writable(-1);
 
   var historyIndexContent = 0;
-  const unsubscribeHistoryIndex = historyIndex.subscribe((value) => historyIndexContent = value)
+  const unsubscribeHistoryIndex = historyIndex.subscribe((value) => historyIndexContent = value);
 
   var historyContent = 0;
-  const unsubscribeHistory = history.subscribe((value) => historyContent = value)
+  const unsubscribeHistory = history.subscribe((value) => historyContent = value);
 
   onMount(() => {
     ctx = canvas.getContext('2d');
@@ -74,7 +77,7 @@
     link.click();
   }
 
-  async function sendImage() {
+  export async function sendImage() {
     canvas.toBlob(async (blob) => {
       const formData = new FormData();
       formData.append('image', blob, 'drawing.png');
@@ -97,7 +100,6 @@
   }
 
   function addHistory() {
-    console.log(historyContent);
     // Add the current state of the canvas to the history
     history.update(historyArray => {
       if (historyIndexContent > -1) {
@@ -136,24 +138,15 @@
     border: 1px solid rgb(57, 56, 56);
     cursor: crosshair;
   }
-  .toolbar {
-    margin-bottom: 10px;
-  }
   .toolbar button {
     margin-right: 5px;
-    color: white;
   }
 </style>
 
-<main>
-  <div class="toolbar">
-    <button on:click={usePen}>Pen</button>
-    <button on:click={useEraser}>Eraser</button>
-    <button on:click={saveImage}>Save</button>
-    <button on:click={sendImage}>Send</button>
-    <button on:click={undo}>Undo</button>
-  </div>
-  
+<Tailwind/>
+
+<main class="flex flex-col items-center mt-1">
+  <div class="border-2 border-gray-500 rounded-sm">
   <canvas
     bind:this={canvas}
     on:mousedown={startDrawing}
@@ -161,6 +154,46 @@
     on:mouseout={stopDrawing}
     on:blur={stopDrawing}
     on:mousemove={draw}
+    class="bg-white cursor-crosshair"
     data-testid="canvas"
+    style="width: 300px; height: 300px;"
   ></canvas>
+  </div>
+
+  <div class="toolbar mt-4 flex" style="width: 355px;">
+    <button 
+      on:click={usePen}
+      class="flex-1 px-3 py-2 active:scale-90 text-white rounded flex items-center justify-center"
+      class:bg-green-500={currentTool === 'pen'}
+      class:hover:bg-green-600={currentTool === 'pen'}
+      class:bg-blue-500={currentTool !== 'pen'}
+      class:hover:bg-blue-600={currentTool !== 'pen'}
+    >
+      <FontAwesomeIcon icon={faPen} class="mr-2" /> Pen
+    </button>
+    <button 
+      on:click={useEraser}
+      class="flex-1 px-3 py-2 active:scale-90 text-white rounded flex items-center justify-center"
+      class:bg-green-500={currentTool === 'eraser'}
+      class:hover:bg-green-600={currentTool === 'eraser'}
+      class:bg-blue-500={currentTool !== 'eraser'}
+      class:hover:bg-blue-600={currentTool !== 'eraser'}
+    >
+      <FontAwesomeIcon icon={faEraser} class="mr-2" /> Eraser
+    </button>
+    <button 
+      on:click={saveImage}
+      class="flex-1 px-4 py-2 active:scale-90 bg-gray-500 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+    >
+      <FontAwesomeIcon icon={faSave} class="mr-2" /> Save
+    </button>
+    <button 
+      on:click={undo}
+      class="flex-1 px-3 py-2 active:scale-90 bg-gray-500 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+    >
+    <FontAwesomeIcon icon={faUndo} class="mr-2" /> Undo
+    </button>
+  </div>
 </main>
+
+

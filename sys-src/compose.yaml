@@ -49,6 +49,7 @@ services:
       - "./Backend2:/app"
       # - "SvelteOutput:/app/Pikchure/static/Pikchure"
       - "SvelteOutput:/app/static"
+      - "pix2pixModelData:/app/checkpoints"
     depends_on:
       - frontend
       - postgresql
@@ -72,4 +73,6 @@ volumes:
   UserData:
     external: true
   SvelteOutput:
+    external: true
+  pix2pixModelData:
     external: true
