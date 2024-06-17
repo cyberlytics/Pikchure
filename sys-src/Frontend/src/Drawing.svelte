@@ -78,26 +78,41 @@
   }
 
   export async function sendImage() {
-    canvas.toBlob(async (blob) => {
-      const formData = new FormData();
-      formData.append('image', blob, 'drawing.png');
+  canvas.toBlob(async (blob) => {
+    const formData = new FormData();
+
+    // Convert blob to base64 encoded string
+    const reader = new FileReader();
+    reader.readAsDataURL(blob);
+    reader.onloadend = async () => {
+      const base64String = reader.result.split(',')[1]; // Extract base64 string
+
+      
+      let input_image = base64String;
+      let prompt = "test prompt";
+      let gamma = 0.5;
+      let seed = 42;      
 
       try {
-        const response = await fetch('https://your-post-url.com/upload', {
+        const response = await fetch('http://127.0.0.1:5000/generateImage', {
           method: 'POST',
-          body: formData
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({input_image, prompt, gamma, seed})
         });
 
         if (response.ok) {
           console.log('Image uploaded successfully');
+          const image = await response.json();
+          console.log('Received Image:', image)
         } else {
           console.error('Image upload failed');
         }
       } catch (error) {
         console.error('Error uploading image:', error);
       }
-    }, 'image/png');
-  }
+    };
+  }, 'image/png');
+}
 
   function addHistory() {
     // Add the current state of the canvas to the history

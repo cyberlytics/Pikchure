@@ -90,16 +90,19 @@ def logout():
 
 @app.route('/generateImage', methods=['POST'])
 def predict():    
-    data = json.loads(request.json)    
-    image = run_model(data['input_image'][1:], data['prompt'], data['gamma'], data['seed'])
+    #print(request.json['prompt'])
+    #data = json.loads(request.json)    
+    image = run_model(request.json['input_image'], request.json['prompt'], request.json['gamma'], request.json['seed'])
     
     buffered = io.BytesIO()
     image.save(buffered, format="PNG")
     img_str = str(base64.b64encode(buffered.getvalue()))
 
-    document = {"inputImage": data['input_image'][1:], "prompt": data['prompt'], "gamma": data['gamma'], "seed": data['seed'], "outputImage": img_str}
+    document = {"inputImage": request.json['input_image'], "prompt": request.json['prompt'], "gamma": request.json['gamma'], "seed": request.json['seed'], "outputImage": img_str}
     insertDocumentMongo(collection=imageHistory, document=document)
-    return {'image': img_str}
+    logger.log(20, img_str)
+    #print(img_str)
+    return json.dumps({'image': img_str})
  
 
 @app.route('/generateImageMock', methods=['GET', 'POST'])
