@@ -1,6 +1,7 @@
 <script>
 	import Drawing from './Drawing.svelte';
 	import Tailwindcss from "./Tailwind.svelte";
+    import Navbar from "./Navbar.svelte";
 
     let sendImageComponent;
 
@@ -98,6 +99,8 @@
 
 
 <main>
+    <Navbar/>
+
 	<div class ="grid grid-cols-12 grid-rows-6 gap-4 h-screen">
 		
         <!-- Drawing:    -->

@@ -1,12 +1,14 @@
+import bson.json_util
 from flask import Flask, render_template, request, url_for, redirect, Blueprint
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 import logging
 import sys
 import base64
 import json
 import io
 import pymongo
+import bson
 
 sys.path.append("pix2pix_model")
 from pix2pix_model.run_model import run_model
@@ -44,7 +46,8 @@ db.init_app(app)
 with app.app_context():
     db.create_all()
 
-mongoclient = pymongo.MongoClient("mongodb://127.0.0.1:27017/")
+# mongoclient = pymongo.MongoClient("mongodb://127.0.0.1:27017/")
+mongoclient = pymongo.MongoClient("mongodb://root:example@mongo:27017/")
 mongoDB = mongoclient["MongoDB"]
 
 imageHistory = mongoDB["imageHistory"]
@@ -53,12 +56,12 @@ imageHistory = mongoDB["imageHistory"]
 def loader_user(user_id):
     logger.info(f"XXXXXXXX: {user_id}")
     x = Users.query.get(user_id)
-    logger.info(f"YYYYYYYYY: {x}")
+    logger.info(f"YYYYYYYYY: {x.username}")
     
     return x
  
  
-@app.route('/register', methods=["GET", "POST"])
+@app.route('/signup', methods=["GET", "POST"])
 def register():
     if request.method == "POST":
         user = Users(username=request.form.get("username"),
@@ -66,8 +69,9 @@ def register():
         db.session.add(user)
         db.session.commit()
         return redirect(url_for("login"))
-    return render_template("sign_up.html")
- 
+
+    # return render_template("sign_up.html")
+    return render_template("index.html")
  
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -77,13 +81,16 @@ def login():
         if user.password == request.form.get("password"):
             login_user(user)
             return redirect(url_for("index"))
-    return render_template("login.html")
+
+    # return render_template("login.html")
+    return render_template("index.html")
  
- 
-@app.route("/logout")
+@app.route("/logout", methods=["GET", "POST"])
 def logout():
     logout_user()
-    return redirect(url_for("index"))
+    # return redirect(url_for("index"))
+    return render_template("index.html")
+    # return redirect(url_for("login"))
 
 @app.route('/generateImage', methods=['POST'])
 def predict():    
@@ -105,6 +112,13 @@ def returnTestImage():
         img_data = img_file.read()
         
     return {'image': str(base64.b64encode(img_data).decode('utf-8'))}
+
+@app.route("/gallery", methods=["GET", "POST"])
+def imageGallery():
+    if request.method == "POST":
+        return bson.json_util.dumps(mongoDB["imageHistory"].find({}))
+    
+    return render_template("index.html")
  
 @app.route("/")
 @login_required
