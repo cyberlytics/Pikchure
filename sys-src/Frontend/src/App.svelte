@@ -167,8 +167,7 @@
 			
         </div>
 
-        <!-- Generated Image -->
-		<!-- <img class="styled-image rounded col-start-8 row-start-1 row-span-3 col-span-4"  alt="image"/> -->
+
 
 
 	</div>	

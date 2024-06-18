@@ -1,10 +1,13 @@
+  <!-- Generated Image -->
+  <img class="styled-image rounded col-start-8 row-start-1 row-span-3 col-span-4" src="data:image/png;base64,{image}" alt="image"/>
+
 <script>
   import { onMount } from 'svelte';
   import { writable, get } from 'svelte/store';
   import Tailwind from './Tailwind.svelte';
   import { faSave, faUndo, faPen, faEraser } from '@fortawesome/free-solid-svg-icons';
   import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
-
+  let image = "";
   let canvas;
   let ctx;
   let drawing = false;
