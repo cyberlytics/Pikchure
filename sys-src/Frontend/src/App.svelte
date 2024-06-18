@@ -59,6 +59,8 @@
 
     //Seeding
 	let seed_value = 42;
+    let sketch_guidance = 0.5;
+    let prompt = "";
 
 
 
@@ -82,15 +84,16 @@
     //         // Update the label with the initial value
     //         rangeLabel.textContent = `${rangeInput.value}`;
 
-    //         // Event listener for input change
-    //         rangeInput.addEventListener('input', function () {
-    //             rangeLabel.textContent = `${rangeInput.value}`;
-    //         });
-    //     });
+            // Event listener for input change
+        //     rangeInput.addEventListener('input', function () {
+        //         rangeLabel.textContent = `${rangeInput.value}`;
+        //     });
+        // });
 
+    let generatedImage = '';
 
-	function updateGuidance(event) {
-    guidance_value = parseFloat(event.target.value); // Ensure it's a float
+    function handleImageGenerated(event) {
+        generatedImage = `data:image/png;base64,${event.detail.image}`;
     }
 
 </script>
@@ -99,18 +102,22 @@
 
 
 <main>
+    {#if generatedImage}
+        <img src={generatedImage} alt="Generated" />
+    {/if}
+
     <Navbar/>
 
 	<div class ="grid grid-cols-12 grid-rows-6 gap-4 h-screen">
 		
         <!-- Drawing:    -->
 		<div class="col-start-2 col-span-3 row-start-1 row-span-2" >
-			<Drawing bind:this={sendImageComponent}/>
+			<Drawing on:imageGenerated={handleImageGenerated} bind:this={sendImageComponent}/>
 		</div>       
 
         <!-- Run Button -->
         <div class="col-start-6 row-start-2">
-            <button data-testid="Run-Button" class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
+            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, prompt)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
                 hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
         </div>
 
@@ -128,7 +135,7 @@
         <!-- Prompt  -->
         <div class="bg-gray-600 col-start-2 row-start-4 col-span-3 row-span-1 flex items-center rounded">
             <label for="prompt" id="PromptLabel" class="text-white mr-2">Prompt:</label>
-            <input id="prompt" type="text" class="border-2 border-white p-2 rounded">
+            <input id="prompt" type="text" bind:value={prompt} class="border-2 border-white p-2 rounded">
         </div>
 
         <!-- Drawing Style  -->
@@ -156,7 +163,7 @@
 				<span data-testid="guidance_label" id="guidance_label" class="range-label text-white">{guidance_value}</span>
 			</div> 
             
-          <input type="range" on:input={updateGuidance} id="guidance_range"  min="0" max="1" step="0.01" bind:value = {guidance_value}> 
+          <input type="range" id="guidance_range" bind:value={sketch_guidance}  min="0" max="1" step="0.01"> 
         </div>
 
         
@@ -174,8 +181,7 @@
 			
         </div>
 
-        <!-- Generated Image -->
-		<!-- <img class="styled-image rounded col-start-8 row-start-1 row-span-3 col-span-4"  alt="image"/> -->
+
 
 
 	</div>	
