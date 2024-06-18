@@ -58,6 +58,8 @@
 
     //Seeding
 	let seed_value = 42;
+    let sketch_guidance = 0.5;
+    let prompt = "";
 
 	let SliderValue = [0];
 
@@ -101,7 +103,7 @@
 
         <!-- Run Button -->
         <div class="col-start-6 row-start-2">
-            <button on:click={sendImageComponent.sendImage} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
+            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, prompt)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
                 hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
         </div>
 
@@ -119,7 +121,7 @@
         <!-- Prompt  -->
         <div class="bg-gray-600 col-start-2 row-start-4 col-span-3 row-span-1 flex items-center rounded">
             <label for="prompt" id="PromptLabel" class="text-white mr-2">Prompt:</label>
-            <input id="prompt" type="text" class="border-2 border-white p-2 rounded">
+            <input id="prompt" type="text" bind:value={prompt} class="border-2 border-white p-2 rounded">
         </div>
 
         <!-- Drawing Style  -->
@@ -147,7 +149,7 @@
 				<div  id="guidance_label" class="range-label text-white">0.5</div>
 			</div> 
             
-          <input type="range" id="guidance_range" onchange="guidance_changed(this.value);"  min="0" max="1" step="0.01" value = "0.5"> 
+          <input type="range" id="guidance_range" bind:value={sketch_guidance}  min="0" max="1" step="0.01"> 
         </div>
 
         

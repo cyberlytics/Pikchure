@@ -77,7 +77,7 @@
     link.click();
   }
 
-  export async function sendImage() {
+  export async function sendImage(seed, gamma, prompt) {
   canvas.toBlob(async (blob) => {
     const formData = new FormData();
 
@@ -85,14 +85,8 @@
     const reader = new FileReader();
     reader.readAsDataURL(blob);
     reader.onloadend = async () => {
-      const base64String = reader.result.split(',')[1]; // Extract base64 string
-
-      
-      let input_image = base64String;
-      let prompt = "test prompt";
-      let gamma = 0.5;
-      let seed = 42;      
-
+      const base64String = reader.result.split(',')[1]; // Extract base64 string      
+      let input_image = base64String;      
       try {
         const response = await fetch('http://127.0.0.1:5000/generateImage', {
           method: 'POST',
