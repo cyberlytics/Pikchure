@@ -88,17 +88,27 @@
             });
         });
 
+    let generatedImage = '';
+
+    function handleImageGenerated(event) {
+        generatedImage = `data:image/png;base64,${event.detail.image}`;
+    }
+
 </script>
 
 <Tailwindcss/>
 
 
 <main>
+    {#if generatedImage}
+        <img src={generatedImage} alt="Generated" />
+    {/if}
+
 	<div class ="grid grid-cols-12 grid-rows-6 gap-4 h-screen">
 		
         <!-- Drawing:    -->
 		<div class="col-start-2 col-span-3 row-start-1 row-span-2" >
-			<Drawing bind:this={sendImageComponent}/>
+			<Drawing on:imageGenerated={handleImageGenerated} bind:this={sendImageComponent}/>
 		</div>       
 
         <!-- Run Button -->

@@ -1,8 +1,5 @@
-  <!-- Generated Image -->
-  <img class="styled-image rounded col-start-8 row-start-1 row-span-3 col-span-4" src="data:image/png;base64,{image}" alt="image"/>
-
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, createEventDispatcher } from 'svelte';
   import { writable, get } from 'svelte/store';
   import Tailwind from './Tailwind.svelte';
   import { faSave, faUndo, faPen, faEraser } from '@fortawesome/free-solid-svg-icons';
@@ -14,6 +11,8 @@
   let currentTool = 'pen';
   export var history = writable([]);
   export var historyIndex = writable(-1);
+
+  const dispatch = createEventDispatcher();
 
   var historyIndexContent = 0;
   const unsubscribeHistoryIndex = historyIndex.subscribe((value) => historyIndexContent = value);
@@ -99,8 +98,13 @@
 
         if (response.ok) {
           console.log('Image uploaded successfully');
-          const image = await response.json();
-          console.log('Received Image:', image)
+          const responseData = await response.json();
+          console.log('Received Image:', responseData.image)
+          let base64Image = responseData.image;
+          if (base64Image.startsWith("b'") && base64Image.endsWith("'")) {
+              base64Image = base64Image.slice(2, -1);
+          }
+          dispatch('imageGenerated', { image: base64Image }); // Pass the image data
         } else {
           console.error('Image upload failed');
         }
