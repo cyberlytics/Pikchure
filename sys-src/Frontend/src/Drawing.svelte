@@ -79,7 +79,7 @@
     link.click();
   }
 
-  export async function sendImage(seed, gamma, prompt) {
+  export async function sendImage(seed, gamma, prompt, username) {
   canvas.toBlob(async (blob) => {
     const formData = new FormData();
 
@@ -93,7 +93,7 @@
         const response = await fetch('http://127.0.0.1:5000/generateImage', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({input_image, prompt, gamma, seed})
+          body: JSON.stringify({input_image, prompt, gamma, seed, username})
         });
 
         if (response.ok) {

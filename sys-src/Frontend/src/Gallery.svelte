@@ -1,8 +1,10 @@
 <script>
     import { onMount } from "svelte";
 	import Tailwindcss from "./Tailwind.svelte";
+    import Navbar from "./Navbar.svelte";
 
     let data = null;
+    let username = document.data.username;
 
     onMount(async () => {
         try 
@@ -10,6 +12,9 @@
             const response = await fetch('http://127.0.0.1:5000/gallery', {
                 headers: {"Content-Type": "application/json"},
                 method: 'POST',
+                body: JSON.stringify({
+                    "username": username,
+                })
             });
 
             if (response.ok) {
@@ -40,6 +45,7 @@
 
 <main>
     <div class ="grid grid-cols-12 gap-4">
+        <Navbar/>
         {#if data != null}
             {#each data as dataElement}
     		    <img src="data:image/png;base64,{dataElement["input_image"]}" class="styled-image rounded col-start-2 row-span-3 col-span-3" alt="User drawing"/>

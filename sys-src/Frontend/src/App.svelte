@@ -3,6 +3,7 @@
 	import Tailwindcss from "./Tailwind.svelte";
     import Navbar from "./Navbar.svelte";
 
+    export let username = document.data.username;
     let sendImageComponent;
 
 	///Selection Drawing styles
@@ -106,23 +107,24 @@
         <img src={generatedImage} alt="Generated" />
     {/if}
 
-    <Navbar/>
+	<div class ="grid grid-cols-12 grid-rows-7 gap-4 h-screen">
+        <div class="row-start-1">
+            <Navbar/>
+        </div>
 
-	<div class ="grid grid-cols-12 grid-rows-6 gap-4 h-screen">
-		
         <!-- Drawing:    -->
-		<div class="col-start-2 col-span-3 row-start-1 row-span-2" >
+		<div class="col-start-2 col-span-3 row-start-2 row-span-2" >
 			<Drawing on:imageGenerated={handleImageGenerated} bind:this={sendImageComponent}/>
 		</div>       
 
         <!-- Run Button -->
-        <div class="col-start-6 row-start-2">
-            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, prompt)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
+        <div class="col-start-6 row-start-3">
+            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, prompt, username)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
                 hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
         </div>
 
         <!-- Instructions -->
-        <div class="bg-gray-600 col-start-9 row-start-4 col-span-3 row-span-3 ">
+        <div class="bg-gray-600 col-start-9 row-start-5 col-span-3 row-span-3 ">
             <div class="p-4">
                 <h2 class="text-white">Instructions:</h2>
                 <ul class="list-disc text-white pl-4">
@@ -133,13 +135,13 @@
         </div>
 
         <!-- Prompt  -->
-        <div class="bg-gray-600 col-start-2 row-start-4 col-span-3 row-span-1 flex items-center rounded">
+        <div class="bg-gray-600 col-start-2 row-start-5 col-span-3 row-span-1 flex items-center rounded">
             <label for="prompt" id="PromptLabel" class="text-white mr-2">Prompt:</label>
             <input id="prompt" type="text" bind:value={prompt} class="border-2 border-white p-2 rounded">
         </div>
 
         <!-- Drawing Style  -->
-        <div class="bg-gray-600 rounded col-start-2 row-start-5 col-span-2 row-span-1 flex items-center style">
+        <div class="bg-gray-600 rounded col-start-2 row-start-6 col-span-2 row-span-1 flex items-center style">
             <div class="text-white mr-2">Style:</div> 
             <select bind:value={selected_drawing_style} class="border-2 p-2 rounded">
                 {#each drawing_styles as style}
@@ -149,7 +151,7 @@
         </div>
 
         <!-- Prompt Style  -->
-        <div class="rounded bg-gray-600 col-start-4 row-start-5 col-span-2 row-span-1 flex items-center prompt-template w-full">
+        <div class="rounded bg-gray-600 col-start-4 row-start-6 col-span-2 row-span-1 flex items-center prompt-template w-full">
             <div class="mr-2 text-white">Prompt Style Template:</div>
             <div class="w-full h-full  border-2 p-2 rounded text-white w-full break-words">
 				{selected_drawing_style}.value
@@ -157,7 +159,7 @@
         </div>
 
         <!-- Sketch Guidance  -->
-        <div class="flex gap-4 rounded bg-gray-600 col-start-2 row-start-6 col-span-2 flex flex-col">
+        <div class="flex gap-4 rounded bg-gray-600 col-start-2 row-start-7 col-span-2 flex flex-col">
 			 <div class ="flex gap-4"> 
 				<label for="guidance_range" class="text-white mr-2">Sketch guidance:</label>
 				<span data-testid="guidance_label" id="guidance_label" class="range-label text-white">{guidance_value}</span>
@@ -169,7 +171,7 @@
         
 
         <!-- Seeding  -->
-        <div class="bg-gray-600 rounded col-start-4 row-start-6 col-span-2 grid grid-cols-2 gap-4">
+        <div class="bg-gray-600 rounded col-start-4 row-start-7 col-span-2 grid grid-cols-2 gap-4">
 			<div class="flex flex-col gap-4">
 				<div for="Seed" class="mr-2 text-white">Seed:</div>
 		

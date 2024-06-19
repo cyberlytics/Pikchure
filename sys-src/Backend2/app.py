@@ -68,9 +68,14 @@ def register():
             db.session.commit()
             return redirect(url_for("login"))
         else:
-            return render_template("sign_up.html", error="Username already exists")
+            # Use two different keys for 'signup' and 'login' to prevent error messages from being carried over
+            # when switching between views.
+            return render_index_html(frontend_data=json.dumps({"signup_error": "Username already exists"}))
 
-    return render_template("sign_up.html")
+    # 'data'-attribute always has to be passed as context for render_template even if empty,
+    # because otherwise flask crashes because the script-tag in 'index.html' requires data
+    # to be sent.
+    return render_index_html()
  
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -78,37 +83,29 @@ def login():
         user = Users.query.filter_by(username=request.form.get("username")).first()
 
         if not user or user.password != request.form.get("password"):
-            return render_template("login.html", error="Invalid username or password")
+            return render_index_html(frontend_data=json.dumps({"login_error": "Invalid username or password"}))
         else:
             login_user(user)
             return redirect(url_for("index"))
 
-    # return render_template("login.html")
-    return render_template("index.html")
+    return render_index_html()
  
 @app.route("/logout", methods=["GET", "POST"])
-
-    return render_template("login.html")
- 
-@app.route("/logout")
 def logout():
     logout_user()
-    # return redirect(url_for("index"))
-    return render_template("index.html")
-    # return redirect(url_for("login"))
+    return render_index_html()
 
 @app.route('/generateImage', methods=['POST'])
 def predict():    
     #print(request.json['prompt'])
     #data = json.loads(request.json)    
     image = run_model(request.json['input_image'], request.json['prompt'], request.json['gamma'], request.json['seed'])
-    
     buffered = io.BytesIO()
     image.save(buffered, format="PNG")
     img_str = str(base64.b64encode(buffered.getvalue()))
 
     document = {"inputImage": request.json['input_image'], "prompt": request.json['prompt'], "gamma": request.json['gamma'], "seed": request.json['seed'], "outputImage": img_str}
-    insertDocumentMongo(collection=imageHistory, document=document)
+    insertDocumentMongo(collection=mongoDB[request.json["username"]], document=document)
     logger.log(20, img_str)
     #print(img_str)
     return json.dumps({'image': img_str})
@@ -124,14 +121,18 @@ def returnTestImage():
 @app.route("/gallery", methods=["GET", "POST"])
 def imageGallery():
     if request.method == "POST":
-        return bson.json_util.dumps(mongoDB["imageHistory"].find({}))
+        return bson.json_util.dumps(mongoDB[request.json["username"]].find({}))
     
-    return render_template("index.html")
+    return render_index_html()
  
 @app.route("/")
 @login_required
 def index():
-    return render_template("index.html")
+    logger.info(current_user.username)
+    return render_index_html(frontend_data=json.dumps({"username": current_user.username}))
+
+def render_index_html(frontend_data=json.dumps({})):
+    return render_template("index.html", data=frontend_data)
 
 def insertDocumentMongo(collection, document):    
     collection.insert_one(document)

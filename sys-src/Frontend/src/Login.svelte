@@ -1,5 +1,6 @@
 <script>
 	import Tailwindcss from "./Tailwind.svelte";
+    export let error = document.data.login_error;
 </script>
 
 <Tailwindcss/>
@@ -7,6 +8,9 @@
 <main>
     <div class="h-screen flex items-center justify-center">
         <form class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4" action="#" method="post">
+            {#if error != null}
+                <h1 class="text-2xl text-red-500">{error}</h1>
+            {/if}
             <h1 class="text-2xl">Login to your account</h1>
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2" for="username">
