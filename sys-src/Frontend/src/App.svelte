@@ -100,11 +100,11 @@
 
 
 <main>
-    {#if generatedImage}
-        <img src={generatedImage} alt="Generated" />
-    {/if}
-
-	<div class ="grid grid-cols-12 grid-rows-6 gap-4 h-screen">
+    
+    <div class ="grid grid-cols-12 grid-rows-6 gap-4 h-screen">
+        {#if generatedImage}
+            <img src={generatedImage} class="styled-image rounded col-start-8 row-start-1 row-span-3 col-span-4" alt="Generated" />
+        {/if}
 		
         <!-- Drawing:    -->
 		<div class="col-start-2 col-span-3 row-start-1 row-span-2" >
@@ -113,7 +113,7 @@
 
         <!-- Run Button -->
         <div class="col-start-6 row-start-2">
-            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, prompt)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
+            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, selected_drawing_style.replace("{prompt}", prompt))} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
                 hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
         </div>
 
