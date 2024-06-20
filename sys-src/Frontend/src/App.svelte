@@ -119,7 +119,7 @@
 
         <!-- Run Button -->
         <div class="col-start-6 row-start-3">
-            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, prompt, username)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
+            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, selected_drawing_style.replace("{prompt}", prompt), username)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
                 hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
         </div>
 
