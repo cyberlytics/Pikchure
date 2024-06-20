@@ -59,7 +59,6 @@
     //Seeding
 	let seed_value = 42;
 
-	let SliderValue = [0];
 
 
     //Commands
@@ -71,20 +70,27 @@
 		seed_value= Math.floor(Math.random() * (1000)) + 1;
 	}
 
+    let guidance_value
 
     //
-	document.addEventListener('DOMContentLoaded', function () {
-            const rangeInput = document.getElementById('guidance_range');
-            const rangeLabel = document.getElementById('guidance_label');
 
-            // Update the label with the initial value
-            rangeLabel.textContent = `${rangeInput.value}`;
+    // document.addEventListener('DOMContentLoaded', function () {
+    //         const rangeInput = document.getElementById('guidance_range');
+    //         const rangeLabel = document.getElementById('guidance_label');
 
-            // Event listener for input change
-            rangeInput.addEventListener('input', function () {
-                rangeLabel.textContent = `${rangeInput.value}`;
-            });
-        });
+    //         // Update the label with the initial value
+    //         rangeLabel.textContent = `${rangeInput.value}`;
+
+    //         // Event listener for input change
+    //         rangeInput.addEventListener('input', function () {
+    //             rangeLabel.textContent = `${rangeInput.value}`;
+    //         });
+    //     });
+
+
+	function updateGuidance(event) {
+    guidance_value = parseFloat(event.target.value); // Ensure it's a float
+    }
 
 </script>
 
@@ -101,7 +107,7 @@
 
         <!-- Run Button -->
         <div class="col-start-6 row-start-2">
-            <button on:click={sendImageComponent.sendImage} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
+            <button data-testid="Run-Button" class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
                 hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
         </div>
 
@@ -143,11 +149,11 @@
         <!-- Sketch Guidance  -->
         <div class="flex gap-4 rounded bg-gray-600 col-start-2 row-start-6 col-span-2 flex flex-col">
 			 <div class ="flex gap-4"> 
-				<div class="text-white mr-2">Sketch guidance:</div>
-				<div  id="guidance_label" class="range-label text-white">0.5</div>
+				<label for="guidance_range" class="text-white mr-2">Sketch guidance:</label>
+				<span data-testid="guidance_label" id="guidance_label" class="range-label text-white">{guidance_value}</span>
 			</div> 
             
-          <input type="range" id="guidance_range" onchange="guidance_changed(this.value);"  min="0" max="1" step="0.01" value = "0.5"> 
+          <input type="range" on:input={updateGuidance} id="guidance_range"  min="0" max="1" step="0.01" bind:value = {guidance_value}> 
         </div>
 
         
@@ -157,7 +163,7 @@
 			<div class="flex flex-col gap-4">
 				<div for="Seed" class="mr-2 text-white">Seed:</div>
 		
-				<input id="Seed" bind:value={seed_value} type="number">
+				<input data-testid="seed_value" id="Seed" bind:value={seed_value} type="number">
 			</div>
             <div class="py-8" >
 				<button on:click={RandomCommand} class="active:scale-90 bg-gray-700 hover:bg-dark/90 text-white rounded active:transition-all">Random</button>
