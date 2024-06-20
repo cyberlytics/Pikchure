@@ -24,7 +24,9 @@ def run_model(input_image, prompt, gamma, low_threshold = 100, high_threshold=20
     new_width = input_image.width - input_image.width % 8
     new_height = input_image.height - input_image.height % 8
     input_image = input_image.resize((new_width, new_height), Image.LANCZOS)
-    
+    input_image = input_image.convert('RGB')
+    image_t = F.to_tensor(input_image) > 0.5
+
     # translate the image
     with torch.no_grad():
         image_t = F.to_tensor(input_image) < 0.5

@@ -1,16 +1,18 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, createEventDispatcher } from 'svelte';
   import { writable, get } from 'svelte/store';
   import Tailwind from './Tailwind.svelte';
   import { faSave, faUndo, faPen, faEraser } from '@fortawesome/free-solid-svg-icons';
   import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
-
+  let image = "";
   let canvas;
   let ctx;
   let drawing = false;
   let currentTool = 'pen';
   export var history = writable([]);
   export var historyIndex = writable(-1);
+
+  const dispatch = createEventDispatcher();
 
   var historyIndexContent = 0;
   const unsubscribeHistoryIndex = historyIndex.subscribe((value) => historyIndexContent = value);
@@ -77,27 +79,41 @@
     link.click();
   }
 
-  export async function sendImage() {
-    canvas.toBlob(async (blob) => {
-      const formData = new FormData();
-      formData.append('image', blob, 'drawing.png');
+  export async function sendImage(seed, gamma, prompt, username) {
+  canvas.toBlob(async (blob) => {
+    const formData = new FormData();
 
+    // Convert blob to base64 encoded string
+    const reader = new FileReader();
+    reader.readAsDataURL(blob);
+    reader.onloadend = async () => {
+      const base64String = reader.result.split(',')[1]; // Extract base64 string      
+      let input_image = base64String;      
       try {
-        const response = await fetch('https://your-post-url.com/upload', {
+        const response = await fetch('http://127.0.0.1:5000/generateImage', {
           method: 'POST',
-          body: formData
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({input_image, prompt, gamma, seed, username})
         });
 
         if (response.ok) {
           console.log('Image uploaded successfully');
+          const responseData = await response.json();
+          console.log('Received Image:', responseData.image)
+          let base64Image = responseData.image;
+          if (base64Image.startsWith("b'") && base64Image.endsWith("'")) {
+              base64Image = base64Image.slice(2, -1);
+          }
+          dispatch('imageGenerated', { image: base64Image }); // Pass the image data
         } else {
           console.error('Image upload failed');
         }
       } catch (error) {
         console.error('Error uploading image:', error);
       }
-    }, 'image/png');
-  }
+    };
+  }, 'image/png');
+}
 
   function addHistory() {
     // Add the current state of the canvas to the history

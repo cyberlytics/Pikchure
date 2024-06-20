@@ -1,12 +1,14 @@
+import bson.json_util
 from flask import Flask, render_template, request, url_for, redirect, Blueprint
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 import logging
 import sys
 import base64
 import json
 import io
 import pymongo
+import bson
 
 sys.path.append("pix2pix_model")
 from pix2pix_model.run_model import run_model
@@ -55,7 +57,7 @@ imageHistory = mongoDB["imageHistory"]
 def loader_user(user_id):
     return Users.query.get(user_id)
  
-@app.route('/register', methods=["GET", "POST"])
+@app.route('/signup', methods=["GET", "POST"])
 def register():
     if request.method == "POST":
         user = Users(username=request.form.get("username"),
@@ -66,9 +68,14 @@ def register():
             db.session.commit()
             return redirect(url_for("login"))
         else:
-            return render_template("sign_up.html", error="Username already exists")
+            # Use two different keys for 'signup' and 'login' to prevent error messages from being carried over
+            # when switching between views.
+            return render_index_html(frontend_data=json.dumps({"signup_error": "Username already exists"}))
 
-    return render_template("sign_up.html")
+    # 'data'-attribute always has to be passed as context for render_template even if empty,
+    # because otherwise flask crashes because the script-tag in 'index.html' requires data
+    # to be sent.
+    return render_index_html()
  
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -76,30 +83,32 @@ def login():
         user = Users.query.filter_by(username=request.form.get("username")).first()
 
         if not user or user.password != request.form.get("password"):
-            return render_template("login.html", error="Invalid username or password")
+            return render_index_html(frontend_data=json.dumps({"login_error": "Invalid username or password"}))
         else:
             login_user(user)
             return redirect(url_for("index"))
 
-    return render_template("login.html")
+    return render_index_html()
  
-@app.route("/logout")
+@app.route("/logout", methods=["GET", "POST"])
 def logout():
     logout_user()
-    return redirect(url_for("index"))
+    return render_index_html()
 
 @app.route('/generateImage', methods=['POST'])
 def predict():    
-    data = json.loads(request.json)    
-    image = run_model(data['input_image'][1:], data['prompt'], data['gamma'], data['seed'])
-    
+    #print(request.json['prompt'])
+    #data = json.loads(request.json)    
+    image = run_model(request.json['input_image'], request.json['prompt'], request.json['gamma'], request.json['seed'])
     buffered = io.BytesIO()
     image.save(buffered, format="PNG")
     img_str = str(base64.b64encode(buffered.getvalue()))
 
-    document = {"inputImage": data['input_image'][1:], "prompt": data['prompt'], "gamma": data['gamma'], "seed": data['seed'], "outputImage": img_str}
-    insertDocumentMongo(collection=imageHistory, document=document)
-    return {'image': img_str}
+    document = {"inputImage": request.json['input_image'], "prompt": request.json['prompt'], "gamma": request.json['gamma'], "seed": request.json['seed'], "outputImage": img_str}
+    insertDocumentMongo(collection=mongoDB[request.json["username"]], document=document)
+    logger.log(20, img_str)
+    #print(img_str)
+    return json.dumps({'image': img_str})
  
 
 @app.route('/generateImageMock', methods=['GET', 'POST'])
@@ -108,11 +117,22 @@ def returnTestImage():
         img_data = img_file.read()
         
     return {'image': str(base64.b64encode(img_data).decode('utf-8'))}
+
+@app.route("/gallery", methods=["GET", "POST"])
+def imageGallery():
+    if request.method == "POST":
+        return bson.json_util.dumps(mongoDB[request.json["username"]].find({}))
+    
+    return render_index_html()
  
 @app.route("/")
 @login_required
 def index():
-    return render_template("index.html")
+    logger.info(current_user.username)
+    return render_index_html(frontend_data=json.dumps({"username": current_user.username}))
+
+def render_index_html(frontend_data=json.dumps({})):
+    return render_template("index.html", data=frontend_data)
 
 def insertDocumentMongo(collection, document):    
     collection.insert_one(document)
