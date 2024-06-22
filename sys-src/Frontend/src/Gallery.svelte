@@ -9,7 +9,8 @@
     onMount(async () => {
         try 
         {
-            const response = await fetch('http://127.0.0.1:5000/gallery', {
+            console.log(`${FETCH_BASE_URL}`)
+            const response = await fetch(`${FETCH_BASE_URL}/gallery`, {
                 headers: {"Content-Type": "application/json"},
                 method: 'POST',
                 body: JSON.stringify({

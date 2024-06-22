@@ -122,7 +122,10 @@ def returnTestImage():
 @app.route("/gallery", methods=["GET", "POST"])
 def imageGallery():
     if request.method == "POST":
-        return bson.json_util.dumps(mongoDB[request.json["username"]].find({}))
+        try:
+            return bson.json_util.dumps(mongoDB[request.json["username"]].find({}))
+        except:
+            return json.dumps([])
     
     return render_index_html()
  
