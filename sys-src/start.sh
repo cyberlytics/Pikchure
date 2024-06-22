@@ -1,3 +1,18 @@
+# 0 = true, 1 = false
+pipeline=1
+while getopts ":p" opt;
+do
+    case $opt in
+        p)
+            pipeline=0
+            ;;
+        \?)
+            echo "Only valid flag is '-p' for use in the CI/CD pipeline"
+            exit 1
+            ;;
+    esac
+done
+
 volumes=( SvelteOutput UserData pix2pixModelData )
 for volume in "${volumes[@]}";
 do
@@ -29,5 +44,8 @@ else
     curl -o "${download_file}" "${download_url}"
 fi
 
-
-docker-compose -f compose.yaml up
+if [[ ${pipeline} -eq 1 ]]; then
+    docker-compose -f compose.yaml up
+else
+    docker-compose -f compose.cloud.yaml build
+fi
