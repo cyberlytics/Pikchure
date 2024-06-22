@@ -11,7 +11,8 @@ stages:
 setup-job:
     stage: setup
     script:
-        - echo "Setup stage"
+        - docker builder prune -f
+        - docker images prune -f
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
         #- docker stop django_webserver || true
         #- docker rm django_webserver || true
