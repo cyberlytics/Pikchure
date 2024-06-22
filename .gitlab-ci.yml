@@ -38,15 +38,17 @@ build-job:
         - sudo docker build -t frontend .
         #- sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
         - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend2/static:/app/svelteOutput frontend /bin/ash -c "npm run build"
-        - ls -la ${pwdBackup}/Backend2/static
+        #- ls -la ${pwdBackup}/Backend2/static
         #- mv .dockerignore.bak .dockerignore
         #- cd ${pwdBackup}/Backend2
         # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
         #- sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
-        #- docker build -t backend .
+        - mkdir ${pwdBackup}/checkpoints
+        - curl -o "${pwdBackup}/checkpoints/sketch_to_image_stochastic_lora.pkl" "https://www.cs.cmu.edu/~img2img-turbo/models/sketch_to_image_stochastic_lora.pkl"
+        - docker build -t backend:$CI_COMMIT_TAG .
         # Build PostgreSQL
-        - cd ${pwdBackup}
-        - ./start.sh -p
+        #- cd ${pwdBackup}
+        #- ./start.sh -p
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -65,13 +67,33 @@ deploy-job:
         entrypoint: ['']
     script:
         - eval $(minikube docker-env)
+        - minikube ssh
+        - mkdir /mnt/data/mongodb
+        - mkdir /mnt/data/postgresql
+        - exit
         - ls -la
         - echo ${pwd}
+        - cd sys-src/AWS/Kubernetes
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
         - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
-        - kubectl set image deployments/backend-deployment backend-container=backend:latest
+        - kubectl apply -f storageclass-local-storage.yaml
+        # Volumes
+        - kubectl apply -f mongodb-volume.yaml
+        - kubectl apply -f postgresql-volume.yaml
+        # Persistent volume claims
+        - kubectl apply -f mongodb-volume-claim.yaml 
+        - kubectl apply -f postgresql-volume-claim.yaml
+        # Deployments
+        - kubectl apply -f mongodb-deployment.yaml
+        - kubectl apply -f postgresql-deployment.yaml
+        # Services
+        - kubectl apply -f mongodb-service.yaml
+        - kubectl apply -f postgresql-service.yaml 
+        - kubectl apply -f route-to-host-service.yaml
+        # Update image of backend
+        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_COMMIT_TAG
         - kubectl wait --for=condition=ready pod --all
         #- kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
     #rules:
@@ -82,5 +104,8 @@ cleanup-job:
     script:
         - eval $(minikube docker-env)
         - sudo docker rmi frontend
+        - docker rmi backend:latest
+        # Add 'latest' tag so the can be easily removed in the next pipeline 
+        - docker image tag backend:$CI_COMMIT_TAG backend:latest
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
