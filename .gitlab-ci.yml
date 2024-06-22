@@ -11,7 +11,7 @@ stages:
 setup-job:
     stage: setup
     script:
-        - echo $CI_COMMIT_TAG
+        - echo "$CI_COMMIT_TAG"
         - docker builder prune -f
         - docker image prune -f
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
