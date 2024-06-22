@@ -13,7 +13,7 @@ setup-job:
     script:
         - echo ${PWD}
         - echo "${CI_COMMIT_TAG}"
-        - echo ${CI_COMMIT_TAG}
+        - echo ${CI_JOB_ID}
         - echo ${PWD}
         - docker builder prune -f
         - docker image prune -f
