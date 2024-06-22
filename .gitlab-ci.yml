@@ -25,21 +25,25 @@ build-job:
         - cd sys-src
         - pwdBackup=${PWD}
         - echo ${pwdBackup}
-        - chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
-        - cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
-        - ls -la
-        - cd ${pwdBackup}
+        #- chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        #- cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        #- ls -la
+        #- cd ${pwdBackup}
         - cd ./Frontend
         # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
         - mv .dockerignore .dockerignore.bak
         - sudo docker build -t frontend .
-        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
-        - ls -la ${pwdBackup}/Backend/Pikchure/static/Pikchure
-        - mv .dockerignore.bak .dockerignore
-        - cd ${pwdBackup}/Backend
+        #- sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend2/static:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - ls -la ${pwdBackup}/Backend2/static
+        #- mv .dockerignore.bak .dockerignore
+        #- cd ${pwdBackup}/Backend2
         # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
-        - sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
-        - docker build -t backend .
+        #- sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
+        #- docker build -t backend .
+        # Build PostgreSQL
+        - cd ${pwdBackup}
+        - ./start.sh -p
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -54,17 +58,18 @@ test-job:
 deploy-job:      
     stage: deploy 
     image: 
-        name: bitnami/kubectl # roffe
+        name: bitnami/kubectl
         entrypoint: ['']
     script:
         - eval $(minikube docker-env)
+        - ls -la
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
         #- docker run --rm -d --name django_webserver -p 8000:8000 backend
         - kubectl config get-contexts
         - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
         - kubectl set image deployments/backend-deployment backend-container=backend:latest
         - kubectl wait --for=condition=ready pod --all
-        - kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
+        #- kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
