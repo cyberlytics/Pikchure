@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "FETCH_BASE_URL=http://52.59.199.26:5000 rollup -c",
+    "build": "FETCH_BASE_URL=http://18.195.252.141:5000 rollup -c",
     "dev": "FETCH_BASE_URL=http://127.0.0.1:5000 rollup -c -w",
     "start": "sirv public --no-clear --single",
     "test": "vitest --pool=forks",
