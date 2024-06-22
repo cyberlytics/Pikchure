@@ -67,11 +67,6 @@ deploy-job:
         entrypoint: ['']
     script:
         - eval $(minikube docker-env)
-        - minikube ssh
-        - mkdir /mnt/data/mongodb
-        - mkdir /mnt/data/postgresql
-        - exit
-        - ls -la
         - echo ${pwd}
         - cd sys-src/AWS/Kubernetes
         # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
