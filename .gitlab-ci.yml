@@ -11,10 +11,6 @@ stages:
 setup-job:
     stage: setup
     script:
-        - echo ${PWD}
-        - echo "${CI_COMMIT_TAG}"
-        - echo ${CI_JOB_ID}
-        - echo ${PWD}
         - docker builder prune -f
         - docker image prune -f
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
@@ -49,7 +45,7 @@ build-job:
         #- sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
         - mkdir ${pwdBackup}/checkpoints
         - curl -o "${pwdBackup}/checkpoints/sketch_to_image_stochastic_lora.pkl" "https://www.cs.cmu.edu/~img2img-turbo/models/sketch_to_image_stochastic_lora.pkl"
-        - docker build -t backend:$CI_COMMIT_TAG .
+        - docker build -t backend:$CI_JOB_ID .
         # Build PostgreSQL
         #- cd ${pwdBackup}
         #- ./start.sh -p
@@ -108,8 +104,8 @@ cleanup-job:
     script:
         - eval $(minikube docker-env)
         - sudo docker rmi frontend
-        - docker rmi backend:latest
+        - docker rmi backend:latest || true
         # Add 'latest' tag so the can be easily removed in the next pipeline 
-        - docker image tag backend:$CI_COMMIT_TAG backend:latest
+        - docker image tag backend:$CI_JOB_ID backend:latest
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
