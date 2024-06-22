@@ -130,28 +130,33 @@ class MyTest(TestCase):
             self.assertEqual(x['prompt'], 'ethereal fantasy concept art of an asteroid. magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy')
             self.assertEqual(x['seed'], 42)
             
-    def test_register_page_exists(self):
-        response = self.client.get("/register")
+    def test_homepage_redirects_to_login_if_user_isnt_authenticated(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 302)
+            
+    def test_signup_page_exists(self):
+        response = self.client.get("/signup")
         self.assertEqual(response.status_code, 200)
 
-    def test_register_page_user_doesnt_exist_yet(self):
+    def test_signup_page_user_doesnt_exist_yet(self):
         db.create_all()
         
-        self.client.post("/register", data={"username": "test", "password": "123"})
+        response = self.client.post("/signup", data={"username": "test", "password": "123"})
         db.session.commit()
         
+        self.assertEqual(response.status_code, 302)
         assert Users.query.filter_by(username="test").first() != None
         
         db.session.remove()
         db.drop_all()
         
-    def test_register_page_user_already_exists(self):
+    def test_signup_page_user_already_exists(self):
         db.create_all()
         user = Users(username="test", password="123")
         db.session.add(user)
         db.session.commit()
         
-        response = self.client.post("/register", data={"username": "test", "password": "123"})
+        response = self.client.post("/signup", data={"username": "test", "password": "123"})
         
         self.assertEqual(response.status_code, 200)
         
@@ -161,10 +166,99 @@ class MyTest(TestCase):
     def test_login_page_exists(self):
         response = self.client.get("/login")
         self.assertEqual(response.status_code, 200)
+
+    def test_login_page_user_doesnt_exist_yet(self):
+        db.create_all()
         
-    def test_logout_redirects_to_login(self):
+        response = self.client.post("/login", data={"username": "test", "password": "123"})
+        
+        self.assertEqual(response.status_code, 200)
+        assert Users.query.filter_by(username="test").first() == None
+        
+        db.session.remove()
+        db.drop_all()
+
+    def test_login_page_wrong_user_password(self):
+        db.create_all()
+        user = Users(username="test", password="123")
+        db.session.add(user)
+        db.session.commit()
+        
+        response = self.client.post("/login", data={"username": "test", "password": "wrong_password"})
+        
+        self.assertEqual(response.status_code, 200)
+        
+        db.session.remove()
+        db.drop_all()
+
+    def test_login_page_successful_login(self):
+        db.create_all()
+        user = Users(username="test", password="123")
+        db.session.add(user)
+        db.session.commit()
+        
+        response = self.client.post("/login", data={"username": "test", "password": "123"})
+        
+        self.assertEqual(response.status_code, 302)
+        
+        db.session.remove()
+        db.drop_all()
+        
+    def test_logout_page_exists(self):
         response = self.client.get("/logout")
-        self.assertEqual(response.location, "/")
+        self.assertEqual(response.status_code, 200)
+
+    def test_gallery_page_exists(self):
+        response = self.client.get("/gallery")
+        self.assertEqual(response.status_code, 200)
+        
+    def test_gallery_page_get_user_images(self):
+        MONGO_URI = "mongodb://root:example@mongo:27017/"
+        mongoclient = pymongo.MongoClient(MONGO_URI)
+        mongoDB = mongoclient["MongoDB"]
+
+        # imageHistory = mongoDB["imageHistory"]
+        # Use special collection so that artifacts from previous tests don't affect the current test run
+        imageHistory = mongoDB["test"]
+        imageHistory.drop()
+
+        img_input = Image.open('./static_permanent/sketch_input.png')
+        buffered_input = io.BytesIO()
+        img_input.save(buffered_input, format="PNG")
+        img_input_str = str(base64.b64encode(buffered_input.getvalue()))
+        
+        img_output = Image.open('./static_permanent/sketch_output.png')
+        buffered_output = io.BytesIO()
+        img_output.save(buffered_output, format="PNG")
+        img_output_str = str(base64.b64encode(buffered_output.getvalue()))
+
+        document ={
+            'input_image': img_input_str,
+            'prompt': 'ethereal fantasy concept art of an asteroid. magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy',
+            'gamma': 0.4,
+            'seed': 42,
+            'output_image': img_output_str
+        }
+
+        insertDocumentMongo(imageHistory, document)
+
+        response = self.client.post("/gallery", json={"username": "test"})
+        data = json.loads(response.data)
+        
+        self.assertEqual(response.status_code, 200)
+        assert len(data) == 1
+        assert isinstance(data, list) == True
+        
+        data = data[0]
+        self.assertIn('_id', data.keys())
+        self.assertIn('input_image', data.keys())
+        self.assertIn('prompt', data.keys())
+        self.assertIn('gamma', data.keys())
+        self.assertIn('seed', data.keys())
+        self.assertIn('output_image', data.keys())
+        self.assertEqual(data['gamma'], 0.4)
+        self.assertEqual(data['prompt'], 'ethereal fantasy concept art of an asteroid. magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy')
+        self.assertEqual(data['seed'], 42)
 
     def test_sqlalchemy_insert_and_get_user(self):
         db.create_all()

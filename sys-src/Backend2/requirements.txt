@@ -4,6 +4,7 @@ flask_sqlalchemy
 psycopg2-binary
 Flask-Testing
 pymongo
+coverage
 
 #Model stuff
 clip @ git+https://github.com/openai/CLIP.git

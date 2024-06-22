@@ -97,8 +97,9 @@ def logout():
 
 @app.route('/generateImage', methods=['POST'])
 def predict():    
+    # logger.info(request.json)
+    logger.info(type(request.json))
     #print(request.json['prompt'])
-    #data = json.loads(request.json)    
     image = run_model(request.json['input_image'], request.json['prompt'], request.json['gamma'], request.json['seed'])
     buffered = io.BytesIO()
     image.save(buffered, format="PNG")
