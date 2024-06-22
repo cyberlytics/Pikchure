@@ -11,10 +11,12 @@ stages:
 setup-job:
     stage: setup
     script:
+        - docker builder prune -f
+        - docker image prune -f
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
-        - docker stop django_webserver || true
-        - docker rm django_webserver || true
-        - docker rmi backend || true
+        #- docker stop django_webserver || true
+        #- docker rm django_webserver || true
+        #- docker rmi backend || true
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -26,13 +28,11 @@ build-job:
         - pwdBackup=${PWD}
         - echo ${pwdBackup}
         #- chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
-        - cd ./Backend2
-        - ls -la
         - chmod 777 ${pwdBackup}/Backend2/static
         #- cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
         #- ls -la
         #- cd ${pwdBackup}
-        - cd ./Frontend
+        - cd ${pwdBackup}/Frontend
         # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
         - mv .dockerignore .dockerignore.bak
         - sudo docker build -t frontend .
