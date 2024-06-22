@@ -11,7 +11,6 @@ stages:
 setup-job:
     stage: setup
     script:
-        - echo $CI_COMMIT_SHA
         - docker builder prune -f
         - docker image prune -f
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
@@ -46,7 +45,7 @@ build-job:
         #- sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
         - mkdir ${pwdBackup}/checkpoints
         - curl -o "${pwdBackup}/checkpoints/sketch_to_image_stochastic_lora.pkl" "https://www.cs.cmu.edu/~img2img-turbo/models/sketch_to_image_stochastic_lora.pkl"
-        - docker build -t backend:$CI_JOB_ID .
+        - docker build -t backend:$CI_COMMIT_SHORT_SHA .
         # Build PostgreSQL
         #- cd ${pwdBackup}
         #- ./start.sh -p
@@ -89,7 +88,7 @@ deploy-job:
         - kubectl apply -f postgresql-service.yaml 
         - kubectl apply -f route-to-host-service.yaml
         # Update image of backend
-        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_JOB_ID
+        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_COMMIT_SHORT_SHA
         - kubectl wait --for=condition=ready pod --all
         #- kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
     #rules:
@@ -102,6 +101,6 @@ cleanup-job:
         - sudo docker rmi frontend
         - docker rmi backend:latest || true
         # Add 'latest' tag so the can be easily removed in the next pipeline 
-        - docker image tag backend:$CI_JOB_ID backend:latest
+        - docker image tag backend:$CI_COMMIT_SHORT_SHA backend:latest
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
