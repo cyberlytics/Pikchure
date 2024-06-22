@@ -45,6 +45,7 @@ build-job:
         #- sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
         - mkdir ${pwdBackup}/checkpoints
         - curl -o "${pwdBackup}/checkpoints/sketch_to_image_stochastic_lora.pkl" "https://www.cs.cmu.edu/~img2img-turbo/models/sketch_to_image_stochastic_lora.pkl"
+        - cd ${pwdBackup}/Backend2
         - docker build -t backend:$CI_COMMIT_SHORT_SHA .
         # Build PostgreSQL
         #- cd ${pwdBackup}
