@@ -11,10 +11,11 @@ stages:
 setup-job:
     stage: setup
     script:
+        - echo "Setup stage"
         # '|| true' for first run on new gitlab-runner when these don't exist yet.
-        - docker stop django_webserver || true
-        - docker rm django_webserver || true
-        - docker rmi backend || true
+        #- docker stop django_webserver || true
+        #- docker rm django_webserver || true
+        #- docker rmi backend || true
     #rules:
     #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
