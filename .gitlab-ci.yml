@@ -88,7 +88,7 @@ deploy-job:
         - kubectl apply -f postgresql-service.yaml 
         - kubectl apply -f route-to-host-service.yaml
         # Update image of backend
-        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_COMMIT_TAG
+        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_JOB_ID
         - kubectl wait --for=condition=ready pod --all
         #- kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
     #rules:
