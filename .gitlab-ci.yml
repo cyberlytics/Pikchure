@@ -26,6 +26,9 @@ build-job:
         - pwdBackup=${PWD}
         - echo ${pwdBackup}
         #- chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        - cd ./Backend2
+        - ls -la
+        - chmod 777 ${pwdBackup}/Backend2/static
         #- cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
         #- ls -la
         #- cd ${pwdBackup}
