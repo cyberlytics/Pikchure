@@ -21,5 +21,17 @@ spec:
     spec:
       containers:
           - name: mongo-container
-            image: mongo 
-            imagePullPolicy: Never
+            image: mongo
+            imagePullPolicy: IfNotPresent
+            env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: "root"
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              value: "example"
+            volumeMounts:
+              - name: mongodb-data
+                mountPath: /data/db
+      volumes:
+        - name: mongodb-data
+          persistentVolumeClaim:
+            claimName: mongodb-volume-claim
