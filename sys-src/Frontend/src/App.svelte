@@ -153,8 +153,13 @@
             <div class="p-4">
                 <h2 class="text-white">Instructions:</h2>
                 <ul class="list-disc text-white pl-4">
-                    <li>Bla.</li>
-                    <li>Bla.</li>
+                    <li>Enter a text prompt (e.g. cat)</li>
+                    <li>Start sketching</li>
+                    <li>Change the image style using a style template</li>
+                    <li>Adjust the effect of sketch guidance using the slider</li>
+                    <li>Try different seeds to generate different results</li>
+                    <li>Save your sketch to refine it later</li>
+                    <li>Download generated Image</li>
                 </ul>
             </div>
         </div>
