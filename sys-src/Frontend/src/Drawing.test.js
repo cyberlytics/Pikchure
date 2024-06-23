@@ -1,8 +1,9 @@
 import { render, fireEvent } from '@testing-library/svelte';
-import { expect, test, beforeEach, vi, describe } from 'vitest';
+import { expect, test, beforeEach, vi, describe, waitFor } from 'vitest';
 import { createCanvas } from 'canvas';
 
 import Drawing from './Drawing.svelte';
+import App from './App.svelte'
 
 function createCanvasMock() {
   const canvas = createCanvas();
@@ -20,7 +21,12 @@ function createCanvasMock() {
 }
 
 describe("Drawing", () => {
+
+  let component;
+
   beforeEach(() => {
+    document.data = { username: 'testUser' };
+
     const { canvas } = createCanvasMock();
     const originalCreateElement = document.createElement;
   
@@ -87,5 +93,37 @@ describe("Drawing", () => {
     await fireEvent.click(undoButton);
     
     expect(ctx.clearRect).toHaveBeenCalled();
+  });
+
+  test('should send the image', async () => {
+    // Render components and set up canvas
+    const component = render(App);
+    const { container } = render(Drawing);
+    const sendButton = component.getByText('Run');
+    const canvas = container.querySelector('canvas');
+
+    // Mock the toBlob method
+    const toBlobMock = vi.fn().mockImplementation((callback) => callback(new Blob()));
+    canvas.toBlob = toBlobMock;
+  
+    // Mock fetch
+    const mockResponse = {
+      ok: true,
+      json: vi.fn().mockResolvedValue({ image: "b'base64image'" })
+    };
+    global.fetch = vi.fn().mockResolvedValue(mockResponse);
+  
+    await fireEvent.click(sendButton);
+  
+    await vi.waitFor(() => {
+      expect(toBlobMock).toHaveBeenCalled();
+      expect(fetch).toHaveBeenCalledWith(
+        'http://127.0.0.1:5000/generateImage',
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.any(String)
+        })
+      );
+    });
   });
 });

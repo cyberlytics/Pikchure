@@ -7,6 +7,7 @@ describe('UI-Test',()=>{
     let component;
 
     beforeEach(() => {
+        document.data = { username: 'testUser' };
         component = render(App);
     });
 
@@ -37,7 +38,7 @@ describe('UI-Test',()=>{
 
     test('should render ui-elements => buttons, input fields, etc...', ()=>{
     
-        expect(component.getByTestId('Run-Button')).toBeInTheDocument();
+        expect(component.getByText('Run')).toBeInTheDocument();
         expect(component.getByText('Instructions:')).toBeInTheDocument();
         expect(component.getByLabelText('Prompt:')).toBeInTheDocument();
         expect(component.getByText('Seed:')).toBeInTheDocument();
