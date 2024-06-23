@@ -2,6 +2,8 @@
 	import Drawing from './Drawing.svelte';
 	import Tailwindcss from "./Tailwind.svelte";
     import Navbar from "./Navbar.svelte";
+    import { faDownload } from '@fortawesome/free-solid-svg-icons';
+    import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
 
     export let username = document.data.username;
     let sendImageComponent;
@@ -74,7 +76,6 @@
 		seed_value= Math.floor(Math.random() * (1000)) + 1;
 	}
 
-    let guidance_value
 
     //
 
@@ -97,20 +98,44 @@
         generatedImage = `data:image/png;base64,${event.detail.image}`;
     }
 
+    function downloadImage(){
+        if (!generatedImage) {
+            return;
+        }
+
+        const link = document.createElement('a');
+        link.href = generatedImage;
+        link.download = 'generatedImage.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    
+
 </script>
 
 <Tailwindcss/>
 
 
 <main>
-    {#if generatedImage}
-        <img src={generatedImage} alt="Generated" />
-    {/if}
-
-	<div class ="grid grid-cols-12 grid-rows-7 gap-4 h-screen">
+    
+    <div class ="grid grid-cols-12 grid-rows-7 gap-4 h-screen">
         <div class="row-start-1">
             <Navbar/>
         </div>
+        
+        {#if generatedImage}
+            <img src={generatedImage} class="styled-image rounded col-start-8 row-start-2 row-span-3 col-span-4" alt="Generated" />
+            <div class="toolbar mt-4 flex col-start-8 row-start-3" style="width: 296px; height:50px; margin-top:135px">
+
+                <button 
+                on:click={downloadImage}
+                class="flex-1 px-3 py-2 active:scale-90 bg-gray-500 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+                >
+                <FontAwesomeIcon icon={faDownload} class="mr-2" /> Download
+                </button>
+            </div>
+        {/if}
 
         <!-- Drawing:    -->
 		<div class="col-start-2 col-span-3 row-start-2 row-span-2" >
@@ -124,7 +149,7 @@
         </div>
 
         <!-- Instructions -->
-        <div class="bg-gray-600 col-start-9 row-start-5 col-span-3 row-span-3 ">
+        <div class="bg-gray-600 col-start-8 row-start-5 col-span-3 row-span-3 ">
             <div class="p-4">
                 <h2 class="text-white">Instructions:</h2>
                 <ul class="list-disc text-white pl-4">
@@ -162,7 +187,7 @@
         <div class="flex gap-4 rounded bg-gray-600 col-start-2 row-start-7 col-span-2 flex flex-col">
 			 <div class ="flex gap-4"> 
 				<label for="guidance_range" class="text-white mr-2">Sketch guidance:</label>
-				<span data-testid="guidance_label" id="guidance_label" class="range-label text-white">{guidance_value}</span>
+				<span data-testid="guidance_label" id="guidance_label" class="range-label text-white">{sketch_guidance}</span>
 			</div> 
             
           <input type="range" id="guidance_range" bind:value={sketch_guidance}  min="0" max="1" step="0.01"> 
