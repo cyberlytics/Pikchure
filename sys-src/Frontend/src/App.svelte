@@ -47,34 +47,17 @@
 
 	let selected_drawing_style
 
-
-    //Selection Prompt styles
-	let prompt_styles =[
-		{value:"1", label:"Prompt Style1"},
-		{value:"2", label:"Prompt Style2"},
-		{value:"3", label:"Prompt Style3"}
-	];
-
-	let selected_prompt_style
-
-
     //Seeding
 	let seed_value = 42;
     let sketch_guidance = 0.5;
     let prompt = "";
 
 
-
-    //Commands
-	function RunCommand(){
-
-	}
-
 	function RandomCommand(){
 		seed_value= Math.floor(Math.random() * (1000)) + 1;
 	}
 
-    let guidance_value
+
 
     //
 
@@ -102,7 +85,7 @@
 <Tailwindcss/>
 
 
-<main>
+<main class="bg-gray-800">
     {#if generatedImage}
         <img src={generatedImage} alt="Generated" />
     {/if}
@@ -118,18 +101,22 @@
 		</div>       
 
         <!-- Run Button -->
-        <div class="col-start-6 row-start-3">
+        <div class="col-start-6 row-start-3 w-full h-full">
             <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, selected_drawing_style.replace("{prompt}", prompt), username)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
-                hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
+                hover:bg-gray-600/95 active:scale-98 active:transition-all">Run</button>
         </div>
 
         <!-- Instructions -->
-        <div class="bg-gray-600 col-start-9 row-start-5 col-span-3 row-span-3 ">
+        <div class="bg-gray-600 col-start-9 row-start-3 col-span-4 row-span-3">
             <div class="p-4">
                 <h2 class="text-white">Instructions:</h2>
                 <ul class="list-disc text-white pl-4">
-                    <li>Bla.</li>
-                    <li>Bla.</li>
+                    <li>1. Put in a Prompt</li>
+                    <li>2. Draw a Sketch</li>
+                    <li>3. Adjust the Image style </li>
+                    <li>4. Choose your preferred guidance factor</li>
+                    <li>5. Try different seeds for different images or choose a random one</li>
+                    <li>6. Generate an image by pressing "Run"</li>
                 </ul>
             </div>
         </div>
@@ -153,7 +140,8 @@
         <!-- Prompt Style  -->
         <div class="rounded bg-gray-600 col-start-4 row-start-6 col-span-2 row-span-1 flex items-center prompt-template w-full">
             <div class="mr-2 text-white">Prompt Style Template:</div>
-            <div class="w-full h-full  border-2 p-2 rounded text-white w-full break-words">
+            <div class="w-full h-full break-words  border-2 p-2 rounded text-white w-full break-words">
+
 				{selected_drawing_style}.value
             </div>
         </div>
@@ -162,7 +150,7 @@
         <div class="flex gap-4 rounded bg-gray-600 col-start-2 row-start-7 col-span-2 flex flex-col">
 			 <div class ="flex gap-4"> 
 				<label for="guidance_range" class="text-white mr-2">Sketch guidance:</label>
-				<span data-testid="guidance_label" id="guidance_label" class="range-label text-white">{guidance_value}</span>
+				<span data-testid="guidance_label" id="guidance_label" class="range-label text-white">{sketch_guidance}</span>
 			</div> 
             
           <input type="range" id="guidance_range" bind:value={sketch_guidance}  min="0" max="1" step="0.01"> 
