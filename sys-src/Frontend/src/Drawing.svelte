@@ -2,7 +2,7 @@
   import { onMount, createEventDispatcher } from 'svelte';
   import { writable, get } from 'svelte/store';
   import Tailwind from './Tailwind.svelte';
-  import { faSave, faUndo, faPen, faEraser } from '@fortawesome/free-solid-svg-icons';
+  import { faSave, faUndo, faPen, faEraser, faTrash } from '@fortawesome/free-solid-svg-icons';
   import { FontAwesomeIcon } from '@fortawesome/svelte-fontawesome';
   let image = "";
   let canvas;
@@ -139,6 +139,11 @@
     });
   }
 
+  function deleteSketch(){
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+
+  }
+
   function restoreCanvas(dataUrl) {
     const img = new Image();
     img.src = dataUrl;
@@ -209,6 +214,14 @@
     >
     <FontAwesomeIcon icon={faUndo} class="mr-2" /> Undo
     </button>
+
+    <button 
+    on:click={deleteSketch}
+    class="flex-1 px-3 py-2 active:scale-90 bg-gray-500 hover:bg-gray-600 text-white rounded flex items-center justify-center"
+    >
+    <FontAwesomeIcon icon={faTrash} class="mr-2" /> Clear
+    </button>
+
   </div>
 </main>
 
