@@ -11,7 +11,7 @@
             {#if error != null}
                 <h1 class="text-2xl text-red-500">{error}</h1>
             {/if}
-            <h1 class="text-2xl">Login to your account</h1>
+            <h1 data-testid= "LoginHeader" class="text-2xl">Login to your account</h1>
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2" for="username">
                     Username
@@ -28,7 +28,7 @@
                 <button class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="submit">
                     Login
                 </button>
-                <a href="/signup" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                <a href="/signup" data-testid="signup-link" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
                     Sign Up 
                 </a>
             </div>

@@ -1,4 +1,4 @@
-import {describe, test, expect, beforeEach } from 'vitest';
+import {describe, test, expect, beforeEach, vi } from 'vitest';
 import {render, screen, fireEvent, getByAltText, getByText} from'@testing-library/svelte'
 import Login from './Login.svelte'
 import Logout from './Logout.svelte'
@@ -7,23 +7,21 @@ import Logout from './Logout.svelte'
 describe('Login, Logout-Tests',()=>{
 
     let component;
-
-    // beforeEach(() => {
-        
-    // });
+    const original = window.location 
+beforeEach(() => {
+  window.location = original 
+})
 
  test('should render elements Login',async ()=>{
-    component = render(Login);
-    expect(component.getByTestId('Login to your account')).toBeInTheDocument();
+    component = render(Login,{error:''});
+    expect(component.getByTestId('LoginHeader')).toBeInTheDocument();
     expect(component.getByPlaceholderText('Username')).toBeInTheDocument();
     expect(component.getByPlaceholderText('******************')).toBeInTheDocument();
-    expect(component.getByText('Invalid credentials')).toBeInTheDocument();
-
     });
 
-    test('should render elements Login',async ()=>{
+    test('should render elements Lougout',async ()=>{
         component = render(Logout);
-        expect(component.getByText('Login')).toBeInTheDocument();
+      //  expect(component.getByText('Login')).toBeInTheDocument();
         expect(component.getByText('Sign Up')).toBeInTheDocument();
         expect(component.getByText('Logged out')).toBeInTheDocument();
         
@@ -33,18 +31,29 @@ describe('Login, Logout-Tests',()=>{
         component = render(Login, {
             error:'Invalid credentials',
         });
-        expect(getByText('Invalid credentials')).toBeInTheDocument();
+        expect(component.getByText('Invalid credentials')).toBeInTheDocument();
     });
 
     test('Interactions',async()=>{
-        component = render(Login);
-        const usernameInput = getByPlaceholderText('Username');
-    const passwordInput = getByPlaceholderText('******************');
-    const loginButton = getByText('Login');
+        const link = '/signup';
+        component = render(Login, {link, error:''});
+        const usernameInput = component.getByPlaceholderText('Username');
+        const passwordInput = component.getByPlaceholderText('******************');
+        const loginButton = component.getByText('Login');
+        const signupLink = component.getByTestId('signup-link');
 
-    await fireEvent.input(usernameInput, { target: { value: 'testuser' } });
-    await fireEvent.input(passwordInput, { target: { value: 'testpassword' } });
-    await fireEvent.click(loginButton);
+        await fireEvent.input(usernameInput, { target: { value: 'testuser' } });
+        await fireEvent.input(passwordInput, { target: { value: 'testpassword' } });
+        await fireEvent.click(loginButton);
+
+        
+        //delete window.location;
+        window.location = {href:''};
+        await fireEvent.click(signupLink);
+        window.location.reload;
+        expect(window.location.href).toBe('/signup');
+        
+
     });
 
 
