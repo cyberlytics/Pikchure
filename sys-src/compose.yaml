@@ -38,7 +38,7 @@ services:
       ME_CONFIG_BASICAUTH: false
 
   backend:
-    build: ./Backend2
+    build: ./Backend
     # command: /bin/ash -c "python3 manage.py wait_for_database && python3 manage.py makemigrations && python3 manage.py migrate && python3 -u manage.py runserver 0.0.0.0:8000"
     command: /bin/bash -c "flask run --host=0.0.0.0"
     ports:
@@ -46,7 +46,7 @@ services:
       - 5000:5000
     volumes:
       # - "./Backend:/app"
-      - "./Backend2:/app"
+      - "./Backend:/app"
       # - "SvelteOutput:/app/Pikchure/static/Pikchure"
       - "SvelteOutput:/app/static"
       - "pix2pixModelData:/app/checkpoints"

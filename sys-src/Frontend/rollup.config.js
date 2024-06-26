@@ -44,7 +44,6 @@ export default {
 	plugins: [
 		replace({
             preventAssignment: true,
-            "FETCH_BASE_URL": `"${process.env.FETCH_BASE_URL}"`,
         }),
 		svelte({
 			preprocess: sveltePreprocess({

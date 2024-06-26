@@ -5,11 +5,13 @@
 
     let data = null;
     let username = document.data.username;
+    const url = window.location.host;
 
     onMount(async () => {
         try 
         {
-            const response = await fetch('http://127.0.0.1:5000/gallery', {
+            console.log(url);
+            const response = await fetch("/gallery", {
                 headers: {"Content-Type": "application/json"},
                 method: 'POST',
                 body: JSON.stringify({
