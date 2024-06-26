@@ -49,33 +49,17 @@
 
 	let selected_drawing_style
 
-
-    //Selection Prompt styles
-	let prompt_styles =[
-		{value:"1", label:"Prompt Style1"},
-		{value:"2", label:"Prompt Style2"},
-		{value:"3", label:"Prompt Style3"}
-	];
-
-	let selected_prompt_style
-
-
     //Seeding
 	let seed_value = 42;
     let sketch_guidance = 0.5;
     let prompt = "";
 
 
-
-    //Commands
-	function RunCommand(){
-
-	}
-
 	function RandomCommand(){
 		seed_value= Math.floor(Math.random() * (1000)) + 1;
 	}
 
+    let guidance_value
 
     //
 
@@ -118,8 +102,8 @@
 
 
 <main>
-    
-    <div class ="grid grid-cols-12 grid-rows-7 gap-4 h-screen">
+
+	<div class ="grid grid-cols-12 grid-rows-7 gap-4 h-screen">
         <div class="row-start-1">
             <Navbar/>
         </div>
@@ -143,9 +127,9 @@
 		</div>       
 
         <!-- Run Button -->
-        <div class="col-start-6 row-start-3">
+        <div class="col-start-6 row-start-3 w-full h-full">
             <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, selected_drawing_style.replace("{prompt}", prompt), username)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
-                hover:bg-gray-600/95 active:scale-95 active:transition-all">Run</button>
+                hover:bg-gray-600/95 active:scale-98 active:transition-all">Run</button>
         </div>
 
         <!-- Instructions -->
@@ -183,7 +167,8 @@
         <!-- Prompt Style  -->
         <div class="rounded bg-gray-600 col-start-4 row-start-6 col-span-2 row-span-1 flex items-center prompt-template w-full">
             <div class="mr-2 text-white">Prompt Style Template:</div>
-            <div class="w-full h-full  border-2 p-2 rounded text-white w-full break-words">
+            <div class="w-full h-full border-2 p-2 rounded text-white w-full break-words">
+
 				{selected_drawing_style}.value
             </div>
         </div>
