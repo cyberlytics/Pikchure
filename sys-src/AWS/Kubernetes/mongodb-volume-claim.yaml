@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-volume-claim
+spec:
+  storageClassName: local-storage
+  accessModes:
+    - ReadWriteOnce # Only one node can access the claimed volume at a time
+  resources:
+    requests:
+      storage: 1Gi
