@@ -23,8 +23,8 @@
                 for (const dataElement of data)
                 {
                     // Remove `b'` from start and `'` from end of string 
-                    dataElement["input_image"] = dataElement["input_image"].slice(2, -1);
-                    dataElement["output_image"] = dataElement["output_image"].slice(2, -1);
+                    dataElement["input_image"] = dataElement["inputImage"];
+                    dataElement["output_image"] = dataElement["outputImage"].slice(2, -1);                    
                 }
             }
             
