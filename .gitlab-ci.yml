@@ -28,7 +28,7 @@ build-job:
         - pwdBackup=${PWD}
         - echo ${pwdBackup}
         #- chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
-        - chmod 777 ${pwdBackup}/Backend2/static
+        - chmod 777 ${pwdBackup}/Backend/static
         #- cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
         #- ls -la
         #- cd ${pwdBackup}
@@ -37,7 +37,7 @@ build-job:
         - mv .dockerignore .dockerignore.bak
         - sudo docker build -t frontend .
         #- sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
-        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend2/static:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/static:/app/svelteOutput frontend /bin/ash -c "npm run build"
         #- ls -la ${pwdBackup}/Backend2/static
         #- mv .dockerignore.bak .dockerignore
         #- cd ${pwdBackup}/Backend2
@@ -45,7 +45,7 @@ build-job:
         #- sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
         - mkdir ${pwdBackup}/checkpoints
         - curl -o "${pwdBackup}/checkpoints/sketch_to_image_stochastic_lora.pkl" "https://www.cs.cmu.edu/~img2img-turbo/models/sketch_to_image_stochastic_lora.pkl"
-        - cd ${pwdBackup}/Backend2
+        - cd ${pwdBackup}/Backend
         - docker build -t backend:$CI_COMMIT_SHORT_SHA .
         # Build PostgreSQL
         #- cd ${pwdBackup}
