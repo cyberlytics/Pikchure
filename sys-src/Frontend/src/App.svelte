@@ -108,6 +108,7 @@
             <Navbar/>
         </div>
         
+        <!-- display generated Image if existing -->
         {#if generatedImage}
             <img src={generatedImage} class="styled-image rounded col-start-8 row-start-2 row-span-3 col-span-4" alt="Generated" />
             <div class="toolbar mt-4 flex col-start-8 row-start-3" style="width: 296px; height:50px; margin-top:135px">
@@ -128,15 +129,15 @@
 
         <!-- Run Button -->
         <div class="col-start-6 row-start-3 w-full h-full">
-            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, selected_drawing_style.replace("{prompt}", prompt), username)} class=" font-mono bg-gray-600 rounded-lg px-6 text-lg font-semibold text-white shadow-md
-                hover:bg-gray-600/95 active:scale-98 active:transition-all">Run</button>
+            <button on:click={sendImageComponent.sendImage(seed_value, sketch_guidance, selected_drawing_style.replace("{prompt}", prompt), username)} class=" font-mono bg-gray-600 rounded-lg px-6 font-semibold text-white shadow-md
+                hover:bg-gray-600/95 active:scale-98 px-8 py-4 text-2xl active:transition-all">Run</button>
         </div>
 
         <!-- Instructions -->
-        <div class="bg-gray-600 col-start-8 row-start-5 col-span-3 row-span-3 ">
+        <div class="bg-gray-600 col-start-8 row-start-5 col-span-4 row-span-3 ">
             <div class="p-4">
-                <h2 class="text-white">Instructions:</h2>
-                <ul class="list-disc text-white pl-4">
+                <h2 class="text-white text-3xl">Instructions:</h2>
+                <ul class="list-disc text-white text-2xl pl-4">
                     <li>Enter a text prompt (e.g. cat)</li>
                     <li>Start sketching</li>
                     <li>Change the image style using a style template</li>
@@ -167,7 +168,7 @@
         <!-- Prompt Style  -->
         <div class="rounded bg-gray-600 col-start-4 row-start-6 col-span-2 row-span-1 flex items-center prompt-template w-full">
             <div class="mr-2 text-white">Prompt Style Template:</div>
-            <div class="w-full h-full border-2 p-2 rounded text-white w-full break-words">
+            <div class="w-full h-full border-2 p-2 rounded text-white w-full break-words overflow-auto">
 
 				{selected_drawing_style}.value
             </div>
