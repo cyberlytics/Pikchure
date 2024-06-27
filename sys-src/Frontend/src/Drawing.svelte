@@ -9,6 +9,7 @@
   let ctx;
   let drawing = false;
   let currentTool = 'pen';
+  export const url = window.location.host;
   export var history = writable([]);
   export var historyIndex = writable(-1);
 
@@ -90,7 +91,7 @@
       const base64String = reader.result.split(',')[1]; // Extract base64 string      
       let input_image = base64String;      
       try {
-        const response = await fetch('http://127.0.0.1:5000/generateImage', {   
+        const response = await fetch("/generateImage", {   
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({input_image, prompt, gamma, seed, username})
