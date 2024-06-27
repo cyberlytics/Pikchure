@@ -7,7 +7,7 @@
 - Open `http://localhost:5000` in a webbrowser to view the application
 
 ## Important notice
-- `sys-src/Backend` is deprecated and only left in for completion's sake
+- `sys-src/Stuff_we_tried_that_didnt_work` is deprecated and only left in for completion's sake
 - No files in that directory are used in the final version of this project
 
 
