@@ -1,26 +1,107 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# Secret Detection customization: https://docs.gitlab.com/ee/user/application_security/secret_detection/pipeline/#customization
-# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
+variables:
+    DOCKER_DRIVER: overlay2
+    
 stages:
-- build
-- test
-- deploy
-- review
-- dast
-- staging
-- canary
-- production
-- incremental rollout 10%
-- incremental rollout 25%
-- incremental rollout 50%
-- incremental rollout 100%
-- performance
-- cleanup
-sast:
-  stage: test
-include:
-- template: Auto-DevOps.gitlab-ci.yml
+    - setup          
+    - build
+    - test
+    - deploy
+    - cleanup
+
+setup-job:
+    stage: setup
+    script:
+        - docker builder prune -f
+        - docker image prune -f
+        # '|| true' for first run on new gitlab-runner when these don't exist yet.
+        #- docker stop django_webserver || true
+        #- docker rm django_webserver || true
+        #- docker rmi backend || true
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+build-job:       
+    stage: build
+    script:
+        - eval $(minikube docker-env)
+        - cd sys-src
+        - pwdBackup=${PWD}
+        - echo ${pwdBackup}
+        #- chmod 777 ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        - chmod 777 ${pwdBackup}/Backend/static
+        #- cd ${pwdBackup}/Backend/Pikchure/static/Pikchure
+        #- ls -la
+        #- cd ${pwdBackup}
+        - cd ${pwdBackup}/Frontend
+        # Ignore '.dockerignore' file and copy everything into Docker image. CI/CD-pipeline doesn't handle bind-mounting well.
+        - mv .dockerignore .dockerignore.bak
+        - sudo docker build -t frontend .
+        #- sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/Pikchure/static/Pikchure:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        - sudo docker run --rm -i -u $(id -u):$(id -g) -v ${pwdBackup}/Backend/static:/app/svelteOutput frontend /bin/ash -c "npm run build"
+        #- ls -la ${pwdBackup}/Backend2/static
+        #- mv .dockerignore.bak .dockerignore
+        #- cd ${pwdBackup}/Backend2
+        # Replace 'COPY requirements.txt requirements.txt' with 'COPY . .' because no bind-mounting is used.
+        #- sed -i 's|COPY requirements.txt requirements.txt|COPY . .|' Dockerfile
+        - mkdir ${pwdBackup}/checkpoints
+        - curl -o "${pwdBackup}/checkpoints/sketch_to_image_stochastic_lora.pkl" "https://www.cs.cmu.edu/~img2img-turbo/models/sketch_to_image_stochastic_lora.pkl"
+        - cd ${pwdBackup}/Backend
+        - docker build -t backend:$CI_COMMIT_SHORT_SHA .
+        # Build PostgreSQL
+        #- cd ${pwdBackup}
+        #- ./start.sh -p
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test-job:   
+    stage: test    
+    script:
+        - eval $(minikube docker-env)
+        - echo "IMPLEMENT TESTS"
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy-job:      
+    stage: deploy 
+    image: 
+        name: bitnami/kubectl
+        entrypoint: ['']
+    script:
+        - eval $(minikube docker-env)
+        - echo ${pwd}
+        - cd sys-src/AWS/Kubernetes
+        # Use '-d'-flag to run container in detached mode so CI/CD-pipeline can finish executing.
+        #- docker run --rm -d --name django_webserver -p 8000:8000 backend
+        - kubectl config get-contexts
+        - kubectl config use-context f7a4/cct-2024ss-teamrot-pikchure:kubernetes-agent
+        - kubectl apply -f storageclass-local-storage.yaml
+        # Volumes
+        - kubectl apply -f mongodb-volume.yaml
+        - kubectl apply -f postgresql-volume.yaml
+        # Persistent volume claims
+        - kubectl apply -f mongodb-volume-claim.yaml 
+        - kubectl apply -f postgresql-volume-claim.yaml
+        # Deployments
+        - kubectl apply -f mongodb-deployment.yaml
+        - kubectl apply -f postgresql-deployment.yaml
+        # Services
+        - kubectl apply -f mongodb-service.yaml
+        - kubectl apply -f postgresql-service.yaml 
+        - kubectl apply -f route-to-host-service.yaml
+        # Update image of backend
+        - kubectl set image deployments/backend-deployment backend-container=backend:$CI_COMMIT_SHORT_SHA
+        - kubectl wait --for=condition=ready pod --all
+        #- kubectl port-forward --address 0.0.0.0 svc/route-to-host 8000:8000 &
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+cleanup-job:
+    stage: cleanup
+    script:
+        - eval $(minikube docker-env)
+        - sudo docker rmi frontend
+        - docker rmi backend:latest || true
+        # Add 'latest' tag so the can be easily removed in the next pipeline 
+        - docker image tag backend:$CI_COMMIT_SHORT_SHA backend:latest
+    #rules:
+    #    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

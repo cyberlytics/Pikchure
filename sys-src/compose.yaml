@@ -1,0 +1,78 @@
+services:
+  frontend:
+    build: ./Frontend
+    command: /bin/ash -c "npm run dev"
+    volumes:
+      - "SvelteOutput:/app/svelteOutput"
+      - "./Frontend/src:/app/src"
+
+  # Used for django authentication
+  postgresql:
+  # Latest version (16.0) doesn't work yet
+    image: postgres:15.4
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgresql
+      - POSTGRES_PORT=5432
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - "UserData:/var/lib/postgresql/data"
+
+  mongo:
+    image: mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+
+  mongo-express:
+    image: mongo-express
+    restart: always
+    ports:
+      - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD: example
+      ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
+      ME_CONFIG_BASICAUTH: false
+
+  backend:
+    build: ./Backend
+    # command: /bin/ash -c "python3 manage.py wait_for_database && python3 manage.py makemigrations && python3 manage.py migrate && python3 -u manage.py runserver 0.0.0.0:8000"
+    command: /bin/bash -c "flask run --host=0.0.0.0"
+    ports:
+      # - 8000:8000
+      - 5000:5000
+    volumes:
+      # - "./Backend:/app"
+      - "./Backend:/app"
+      # - "SvelteOutput:/app/Pikchure/static/Pikchure"
+      - "SvelteOutput:/app/static"
+      - "pix2pixModelData:/app/checkpoints"
+    depends_on:
+      - frontend
+      - postgresql
+      - mongo
+
+  #pix2pix:
+   # build: ./pix2pix_model
+    #ports: 
+     # - 8001:8001
+    #depends_on:
+     # - backend
+    #deploy:
+     # resources:
+      #  reservations:
+       #   devices:
+        #    - driver: nvidia
+         #     count: all
+          #    capabilities: [gpu]
+
+volumes:
+  UserData:
+    external: true
+  SvelteOutput:
+    external: true
+  pix2pixModelData:
+    external: true

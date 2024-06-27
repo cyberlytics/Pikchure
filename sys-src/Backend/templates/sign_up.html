@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link href="https://unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css" rel="stylesheet">
+        <title>Sign Up</title>
+    </head>
+    
+    <body>
+        <div class="d-flex flex-column align-items-center justify-content-center h-100">
+            {% if error is not none %}
+                <h2 class="text-danger">{{ error }}</h2>
+            {% endif %}
+            <h1>Create an account</h1>
+            <form action="#" method="post">
+                <label for="username" class="form-label">Username:</label>
+                <input type="text" name="username" class="form-control"/>
+                <label for="password" class="form-label">Password:</label>
+                <input type="password" name="password" class="form-control"/>
+                <button type="submit" class="btn btn-primary mt-4">Create</button>
+            </form>
+        </div>
+    </body>
+</html>

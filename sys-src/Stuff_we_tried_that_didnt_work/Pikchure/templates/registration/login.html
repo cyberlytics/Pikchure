@@ -1,0 +1,45 @@
+{% load static %}
+
+{% block head %}
+    {% block title %}
+        <title> Login </title>
+    {% endblock title %}
+{% endblock%}
+
+{% block content %}
+
+    {% if form.errors %}
+        <p class="text-danger">Your username and password did not match. Please try again.</p>
+    {% endif %}
+
+    {% if next %}
+        <h2 class="mt-4 ml-3"> Please login to access this page.</h2>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="col-4">
+            {{ form.username.label_tag }}
+        </div>
+        <div class="col-4">
+            {{ form.username }}
+        </div>
+        <div class="col-4">
+            {{ form.password.label_tag }}
+        </div>
+        <div class="col-4">
+            {{ form.password }}
+        </div>
+        <div class="ml-3 mt-3">
+            <input class="btn btn-success" role="button" type="submit" value="Login">
+            <input type="hidden" name="next" value="{{ next }}">
+            <h2 class="mt-4">No Account?</h2>
+            <a class="btn btn-primary" role="button" href="/accounts/signup">Sign Up</a>
+        </div>
+    </form>
+
+{% endblock %}
+
+{% block scriptfiles %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+{% endblock %}
